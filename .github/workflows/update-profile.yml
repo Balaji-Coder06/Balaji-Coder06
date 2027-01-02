@@ -2,9 +2,11 @@ name: Update Profile README Assets
 
 on:
   schedule:
-    # Regenerate every 24 hours at 00:00 UTC
-    - cron: "0 0 * * *"
+    # Poll between peak hour boundaries.
+    - cron: "3-58/5 * * *"
   workflow_dispatch:
+  repository_dispatch:
+    types: [refresh-profile]
   push:
     branches:
       - main
@@ -71,6 +73,7 @@ jobs:
           node scripts/render_media.mjs \
             --data /tmp/aurora-media-data.json \
             --out-dir assets
+          python scripts/version_assets.py
           rm -f /tmp/aurora-media-data.json
 
       - name: Commit updated assets and README if changed

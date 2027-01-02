@@ -11,6 +11,7 @@
  */
 
 import { spawn, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -115,8 +116,10 @@ class CDP {
 function scene(data, kind, dark, mobile) {
   const c = document.querySelector('canvas');
   const ctx = c.getContext('2d');
-  const W = c.width,
-    H = c.height;
+  const W = Number(c.dataset.width),
+    H = Number(c.dataset.height);
+  ctx.scale(c.width / W, c.height / H);
+  ctx.imageSmoothingQuality = 'high';
   const ink = dark ? '#f4faff' : '#101936';
   const secondary = dark ? '#cbdcf2' : '#364666';
   const mint = dark ? '#45f2cf' : '#00675e';
@@ -153,7 +156,12 @@ function scene(data, kind, dark, mobile) {
     const a = t * 2 * pi;
     const x = mobile ? 250 : 286;
     const edge = mobile ? 216 : 246;
-    glow(mobile ? 330 : 620, 80 + Math.sin(a) * 65, 180, dark ? '#0debc33c' : '#14b8aa27');
+    glow(
+      (mobile ? 385 : 570) + 85 * Math.sin(a),
+      76 + Math.cos(a) * 58,
+      155,
+      dark ? '#0debc350' : '#14b8aa36',
+    );
     const spectrum = gradient(0, 0, W, 0, '#34edb6', '#2cdcf9', '#7476ff', '#ce86ff');
     // A soft moving crest behind the upper edge of the lettering.
     const crest = ctx.createLinearGradient(0, 0, 0, mobile ? 70 : 135);
@@ -183,8 +191,8 @@ function scene(data, kind, dark, mobile) {
         ctx.lineTo(f * W, y);
       }
       ctx.strokeStyle = spectrum;
-      ctx.lineWidth = i === 15 ? 2 : 3;
-      ctx.globalAlpha = (i === 15 ? 0.85 : 0.045) * (dark ? 1 : 0.62);
+      ctx.lineWidth = i === 15 ? 3.5 : 3;
+      ctx.globalAlpha = (i === 15 ? 0.94 : 0.06) * (dark ? 1 : 0.83);
       ctx.stroke();
     }
     ctx.restore();
@@ -211,7 +219,7 @@ function scene(data, kind, dark, mobile) {
         role,
         x,
         (mobile ? 160 : 163) + i * (mobile ? 34 : 29),
-        mobile ? 23 : 22,
+        mobile ? 24 : 23,
         i === 2 ? secondary : ink,
         600,
         width,
@@ -223,7 +231,7 @@ function scene(data, kind, dark, mobile) {
       rect(bx, by, 177, 72, 14, dark ? '#080f23ee' : '#ffffffef');
       rect(bx, by + 16, 4, 40, 2, [mint, blue, violet][i]);
       label(n, bx + 17, by + 34, 31, [mint, blue, violet][i], 800, 145);
-      label(name, bx + 17, by + 58, 18, secondary, 600, 150);
+      label(name, bx + 17, by + 59, 19, secondary, 600, 150);
     });
   }
 
@@ -350,13 +358,14 @@ function scene(data, kind, dark, mobile) {
         }
       }
       poly(r, roof, '#ffffff88');
-      if (Math.abs(dist) < 2) glow(...point(u, v, z), 19, '#b4fcffdd');
+      if (Math.abs(dist) < 2.5) glow(...point(u, v, z), 24, '#b4fcffef');
     }
     ctx.restore();
   }
   window.setProgress = async (t) => {
     if (kind === 'hero') await photo.decode();
-    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = dark ? '#0d1117' : '#ffffff';
+    ctx.fillRect(0, 0, W, H);
     ctx.save();
     rect(0, 0, W, H, 22, dark ? '#0d162b' : '#f3f7ff');
     ctx.clip();
@@ -376,13 +385,45 @@ function scene(data, kind, dark, mobile) {
 function buildPage(data, job) {
   const payload = JSON.stringify(data).replaceAll('<', '\\u003c');
   return `<!doctype html><meta charset="utf-8"><body style="margin:0;background:${job.mode === 'dark' ? '#0d1117' : 'white'}">
-    <canvas width="${job.w}" height="${job.h}"></canvas>
+    <canvas data-width="${job.w}" data-height="${job.h}" width="${Math.round(job.w * job.scale)}" height="${Math.round(job.h * job.scale)}"></canvas>
     <script>(${scene})(${payload},'${job.kind}',${job.mode === 'dark'},${job.mobile})</script>`;
 }
 
 async function run() {
   const args = parseArgs(process.argv);
   const data = JSON.parse(fs.readFileSync(args.data, 'utf-8'));
+  // Cache only public input digests. Each scene has independent dependencies.
+  const stateFile = path.join(args.outDir, 'render-state.json');
+  const state = fs.existsSync(stateFile) ? JSON.parse(fs.readFileSync(stateFile, 'utf8')) : {};
+  const renderer = fs.readFileSync(new URL(import.meta.url));
+  const pending = new Set();
+  for (const kind of ['hero', 'city']) {
+    const isCity = kind === 'city';
+    if (isCity && (!data.calendar_synced || data.calendar_days.length !== 365)) continue;
+    const inputs = isCity
+      ? [data.calendar_days, data.calendar_stats]
+      : [data.username, data.name, data.roles, data.quick, data.portrait_data_uri];
+    const digest = createHash('sha256')
+      .update(renderer)
+      .update(process.platform)
+      .update(JSON.stringify(inputs))
+      .digest('hex');
+    const complete = ['dark', 'light'].every((mode) =>
+      ['', 'mobile'].every((layout) =>
+        ['.gif', '-static.png'].every(
+          (suffix) =>
+            fs.statSync(path.join(args.outDir, mode, layout, kind + suffix), { throwIfNoEntry: false })?.size,
+        ),
+      ),
+    );
+    if (complete && state[kind] === digest) continue;
+    pending.add(kind);
+    state[kind] = digest;
+  }
+  if (!pending.size) {
+    console.log('No changed media inputs.');
+    return;
+  }
   const chrome = findChrome();
   const tmpRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'aurora-render-'));
   const port = 9300 + Math.floor(Math.random() * 400);
@@ -421,18 +462,20 @@ async function run() {
       for (const mobile of [false, true]) {
         jobs.push({
           kind: 'hero',
+          scale: mobile ? 1.1 : 1.25,
           mode,
           mobile,
           w: mobile ? 586 : 924,
           h: mobile ? 374 : 278,
-          frames: 60,
-          fps: 15,
+          frames: 56,
+          fps: 14,
           colors: 256,
           pick: 12,
         });
         if (data.calendar_synced && data.calendar_days.length === 365) {
           jobs.push({
             kind: 'city',
+            scale: mobile ? 1.2 : 1.5,
             mode,
             mobile,
             w: mobile ? 586 : 924,
@@ -447,6 +490,7 @@ async function run() {
     }
 
     for (const j of jobs) {
+      if (!pending.has(j.kind)) continue;
       const modeDir = path.join(args.outDir, j.mode, j.mobile ? 'mobile' : '');
       fs.mkdirSync(modeDir, { recursive: true });
       const htmlPath = path.join(tmpRoot, `${j.kind}-${j.mode}-${j.mobile}.html`);
@@ -467,15 +511,12 @@ async function run() {
 
       for (let i = 0; i < j.frames; i++) {
         const evaluation = await cdp.send('Runtime.evaluate', {
-          expression: `window.setProgress(${(i / j.frames).toFixed(6)});`,
+          expression: `window.setProgress(${(i / j.frames).toFixed(6)}).then(() => document.querySelector('canvas').toDataURL())`,
+          returnByValue: true,
           awaitPromise: true,
         });
         if (evaluation.exceptionDetails) throw new Error(JSON.stringify(evaluation.exceptionDetails));
-        const shot = await cdp.send('Page.captureScreenshot', {
-          format: 'png',
-          clip: { x: 0, y: 0, width: j.w, height: j.h, scale: 1 },
-        });
-        const buf = Buffer.from(shot.data, 'base64');
+        const buf = Buffer.from(evaluation.result.value.split(',')[1], 'base64');
         fs.writeFileSync(path.join(framesDir, `f_${String(i).padStart(3, '0')}.png`), buf);
         if (i === j.pick) {
           fs.writeFileSync(path.join(modeDir, `${j.kind}-static.png`), buf);
@@ -493,7 +534,7 @@ async function run() {
           '-i',
           pattern,
           '-filter_complex',
-          `split[s0][s1];[s0]palettegen=max_colors=${j.colors}:stats_mode=full[p];[s1][p]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle`,
+          `split[s0][s1];[s0]palettegen=max_colors=${j.colors}:stats_mode=full[p];[s1][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
           '-loop',
           '0',
           gifPath,
@@ -505,6 +546,7 @@ async function run() {
       console.log(`[ok] ${modeDir}/${j.kind}.gif (${kb} KB) + ${j.kind}-static.png (${pngKb} KB)`);
     }
 
+    fs.writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n');
     cdp.close();
   } finally {
     proc.kill();

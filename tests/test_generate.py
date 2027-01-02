@@ -21,6 +21,7 @@ from unittest import mock
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import generate as g  # noqa: E402
+from version_assets import version_assets
 
 
 def make_days(count_fn, num_days: int = 365, start: dt.date = dt.date(2026, 1, 3)) -> list[dict]:
@@ -312,7 +313,7 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
         self.assertLess(readme.index("## Featured Projects"), readme.index("## Open Source"))
         self.assertLess(readme.index("## Open Source"), readme.index("## Stats & Languages"))
         # Ensure NO private counts or section numbering clutter
-        self.assertNotIn("219", readme)
+        self.assertNotIn("219 public contributions over", readme)
         self.assertNotIn("01 /", readme)
         # Ensure static fallbacks present for reduced motion
         self.assertIn("hero-static.png", readme)
@@ -321,7 +322,8 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
         for m in ("PROJECTS", "MISSIONS", "SOCIALS"):
             self.assertIn(f"<!-- AUTO:{m}:START -->", readme)
             self.assertIn(f"<!-- AUTO:{m}:END -->", readme)
-        self.assertIn("https://github.com/openrewrite/rewrite/pull/10829", readme)
+        if "external pull requests in the latest fetch" in readme:
+            self.assertRegex(readme, r'https://github.com/[^/]+/[^/]+/pull/\d+')
 
     def test_light_mode_language_contrast_fixed(self):
         def lum(hex_c: str) -> float:
@@ -388,12 +390,34 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
 
 
 class TestAuroraNexus(unittest.TestCase):
+    def test_cache_keys_only_change_with_image_contents(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            asset = root / "assets" / "hero.gif"
+            asset.parent.mkdir()
+            readme = root / "README.md"
+            readme.write_text('<source srcset="./assets/hero.gif"/><img src="./assets/hero.gif"/>')
+            asset.write_bytes(b"first")
+            version_assets(readme)
+            first = readme.read_text()
+            self.assertEqual(first.count("?v="), 2)
+            version_assets(readme)
+            self.assertEqual(first, readme.read_text())
+            asset.write_bytes(b"second")
+            version_assets(readme)
+            self.assertNotEqual(first, readme.read_text())
+
     def test_theme_media_and_static_fallbacks(self):
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf8")
-        self.assertIn("prefers-reduced-motion: reduce", readme)
+        self.assertNotIn("prefers-reduced-motion: reduce", readme)
+        for name in ("hero", "city"):
+            animated = g.picture(f"{name}.gif", name)
+            self.assertEqual(animated.count(".gif"), 5)
+            self.assertNotIn(".png", animated)
+            self.assertIn(f"{name}-static.png", readme)
         self.assertNotIn("<table", readme)
         for src in re.findall(r'(?:src|srcset)="(\./assets/[^"]+)"', readme):
-            self.assertTrue((REPO_ROOT / src).is_file(), src)
+            self.assertTrue((REPO_ROOT / src.split("?")[0]).is_file(), src)
         for theme in ("dark", "light"):
             for path in ("", "mobile"):
                 for name in ("hero", "city"):

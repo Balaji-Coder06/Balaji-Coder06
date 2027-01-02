@@ -1145,9 +1145,9 @@ def render_skills_svg(config, t, mobile=False):
             n = 2
         x = w / 2 + (col - (n - 1) / 2) * (w - 24) / cols
         y = 48 + row * 98
-        body += place(x - 27, y, tech_icon(skill, 54))
+        body += place(x - 30, y - 2, tech_icon(skill, 60))
         body += label(
-            x, y + 75, skill, 17 if mobile else 19, 650, anchor="middle", limit=(w - 24) // cols - 5
+            x, y + 77, skill, 18 if mobile else 20, 650, anchor="middle", limit=(w - 24) // cols - 5
         )
     return panel(t, w, 48 + 98 * rows, "Tech Stack", body)
 
@@ -1168,9 +1168,9 @@ def render_project(repo, t):
         body += place(137, 82, ui_icon(repo.icon_kind, a, 136))
     lines = textwrap.wrap(repo.description, 39, max_lines=3, placeholder="…")
     for i, line in enumerate(lines):
-        body += label(19, 270 + i * 23, line, 17, 500, t["text_sec"], limit=370)
+        body += label(19, 270 + i * 23, line, 18, 600, t["text_sec"], limit=370)
     for i, lang in enumerate(repo.languages):
-        body += place(17 + i * 41, 337, tech_icon(lang, 33))
+        body += place(17 + i * 45, 334, tech_icon(lang, 38))
     for i, (icon, value) in enumerate([("star", repo.stars), ("fork", repo.forks)]):
         x = 234 + i * 82
         body += place(x, 341, ui_icon(icon, a, 24))
@@ -1191,11 +1191,11 @@ def render_mission(pr, t, mobile=False):
     accent = {"OPEN": "emerald", "MERGED": "violet", "DRAFT": "cyan", "CLOSED": "coral"}[pr.status]
     a = t[accent]
     body = place(15, 12, ui_icon("pr", a, 24))
-    body += label(46, 31, pr.status.title(), 17, 750, a)
+    body += label(46, 31, pr.status.title(), 18, 750, a)
     body += label(w - 18, 31, format_date_short(pr.created_at), 16, 550, t["text_sec"], "end")
     repo = f"{pr.repo_full_name}#{pr.number}"
     body += label(
-        18 if mobile else 132, 58 if mobile else 31, repo, 16, 650, a, limit=w - (36 if mobile else 302)
+        18 if mobile else 132, 58 if mobile else 31, repo, 17, 650, a, limit=w - (36 if mobile else 302)
     )
     lines = textwrap.wrap(pr.title, 35 if mobile else 84)
     y = 85 if mobile else 62
@@ -1262,7 +1262,7 @@ SOCIALS = {
 
 def render_button(kind, t):
     name, key = SOCIALS[kind]
-    body = place(15, 16, ui_icon(kind, t[key], 34)) + label(57, 41, name, 21, 750)
+    body = place(11, 13, ui_icon(kind, t[key], 40)) + label(57, 41, name, 22, 750)
     return panel(t, 172, 66, name, body, key, key)
 
 
@@ -1307,10 +1307,8 @@ def picture(file, alt, width="100%", responsive=True):
         for theme in ("dark", "light"):
             path = f"./assets/{theme}/{folder}{file}"
             media = screen + f"(prefers-color-scheme: {theme})"
-            if file.endswith(".gif"):
-                sources.append(
-                    f'<source media="{media} and (prefers-reduced-motion: reduce)" srcset="{path[:-4]}-static.png" />'
-                )
+            # GitHub handles GIF autoplay. Keep explicit stills in the details section
+            # without overriding a viewer who enabled autoplay on a reduced-motion OS.
             sources.append(f'<source media="{media}" srcset="{path}" />')
     return (
         "<picture>"
