@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""Aurora Nexus (Hybrid) — Public-first GitHub Profile README generator.
-
-Generates:
-  - Dual-theme crisp 896px SVGs (skills.svg, stats-languages.svg)
-  - Public-only contribution data & media payload JSON for scripts/render_media.mjs
-    (which renders dual-theme animated hero.gif, city.gif, and static PNG fallbacks)
-  - Synchronized native GitHub Markdown sections in README.md:
-      PROJECTS (spotlight + 3-card row with authentic screenshots)
-      MISSIONS (directly clickable PR table + expandable archive)
-      SOCIALS  (clean inline native Markdown links)
-
-Data integrity:
-  - Contribution calendar & counts are ALWAYS fetched from GitHub's PUBLIC
-    contributions endpoint (https://github.com/users/{login}/contributions).
-    Private contributions are NEVER queried, merged, or displayed.
-  - Square personal portrait at assets/portrait.jpg is preserved independently
-    of GitHub's avatar API.
-  - Milestones generation has been removed.
-"""
+"""Aurora Nexus public GitHub data, themed SVG cards and README synchronization."""
 
 from __future__ import annotations
 
@@ -31,6 +13,7 @@ import os
 import re
 import sys
 import tempfile
+import textwrap
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -43,7 +26,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from icons import TECH_COLORS, tech_icon  # noqa: E402
+from icons import TECH_COLORS, tech_icon, ui_icon  # noqa: E402
 
 # ---------------------------------------------------------------------------
 # Constants & Configuration
@@ -55,7 +38,6 @@ DEFAULT_PORTRAIT_PATH = REPO_ROOT / "assets" / "portrait.jpg"
 DEFAULT_PROJECTS_IMG_DIR = REPO_ROOT / "assets" / "projects"
 
 FONT_SANS = "'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif"
-FONT_MONO = "'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace"
 
 EXPECTED_CALENDAR_DAYS = 365
 
@@ -185,13 +167,10 @@ class ProfileData:
     total_stars: int = 0
     followers: int = 0
     following: int = 0
-    pull_requests: int | None = None
-    issues: int | None = None
     contribution_days: list[ContributionDay] = field(default_factory=list)
     language_bytes: dict[str, int] = field(default_factory=dict)
     language_repo_count: int = 0
     language_unavailable_count: int = 0
-    top_languages: list[str] = field(default_factory=list)
     featured_repos: list[RepoInfo] = field(default_factory=list)
     recent_prs: list[PullRequestItem] = field(default_factory=list)
     prs_synced: bool = False
@@ -209,16 +188,6 @@ class ProfileData:
 
 
 def load_config(path: Path = DEFAULT_CONFIG_PATH) -> dict[str, Any]:
-    if not path.exists():
-        return {
-            "default_bio": "Software Developer | Open Source Contributor",
-            "about_summary": "",
-            "declared_skills": [],
-            "featured_repos_fallback": [],
-            "language_exclude_repos": [],
-            "repo_metadata_overrides": {},
-            "contact_fallback": {},
-        }
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -275,15 +244,6 @@ def format_date_short(iso_date: str) -> str:
         return iso_date[:10]
 
 
-def format_month_year(iso_date: str) -> str:
-    if not iso_date:
-        return ""
-    try:
-        return dt.date.fromisoformat(iso_date[:10]).strftime("%b %Y")
-    except ValueError:
-        return iso_date[:10]
-
-
 def lang_color(lang: str, theme_name: str) -> str:
     if theme_name == "light":
         return LIGHT_LANG_COLORS.get(lang, "#475569")
@@ -301,7 +261,9 @@ def atomic_write_text(path: Path, content: str) -> bool:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists() and path.read_text(encoding="utf-8") == content:
         return False
-    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False) as tmp:
+    with tempfile.NamedTemporaryFile(
+        mode="w", encoding="utf-8", dir=path.parent, suffix=".tmp", delete=False
+    ) as tmp:
         tmp.write(content)
         tmp_path = Path(tmp.name)
     tmp_path.replace(path)
@@ -346,7 +308,9 @@ def parse_public_contributions_html(contrib_html: str) -> list[ContributionDay]:
             cells[id_m.group(1)] = date_m.group(1)[:10]
 
     by_date: dict[str, int] = {}
-    for for_id, body in re.findall(r'<tool-tip[^>]*for="([^"]+)"[^>]*>(.*?)</tool-tip>', contrib_html, re.DOTALL):
+    for for_id, body in re.findall(
+        r'<tool-tip[^>]*for="([^"]+)"[^>]*>(.*?)</tool-tip>', contrib_html, re.DOTALL
+    ):
         d_str = cells.get(for_id)
         if not d_str:
             continue
@@ -358,7 +322,7 @@ def parse_public_contributions_html(contrib_html: str) -> list[ContributionDay]:
             if cnt_m:
                 by_date[d_str] = int(cnt_m.group(1).replace(",", ""))
             else:
-                by_date[d_str] = 0
+                raise ValueError("Unrecognized GitHub contribution tooltip")
 
     ordered = [ContributionDay(date=k, count=v) for k, v in sorted(by_date.items())]
     return ordered
@@ -458,7 +422,8 @@ def select_featured_repos(
     excluded_names = {username.lower()} | {n.lower() for n in config.get("language_exclude_repos", [])}
 
     eligible = [
-        r for r in raw_repos
+        r
+        for r in raw_repos
         if not r.get("fork") and not r.get("archived") and r["name"].lower() not in excluded_names
     ]
     by_name = {r["name"]: r for r in eligible}
@@ -468,7 +433,10 @@ def select_featured_repos(
 
     # 1. Explicit `featured` topic
     featured_tagged = [r for r in eligible if "featured" in {t.lower() for t in (r.get("topics") or [])}]
-    featured_tagged.sort(key=lambda r: (r.get("stargazers_count", 0), r.get("forks_count", 0), r.get("pushed_at", "")), reverse=True)
+    featured_tagged.sort(
+        key=lambda r: (r.get("stargazers_count", 0), r.get("forks_count", 0), r.get("pushed_at", "")),
+        reverse=True,
+    )
     for r in featured_tagged:
         if len(selected) >= limit:
             break
@@ -485,7 +453,10 @@ def select_featured_repos(
 
     # 3. Deterministic ranking
     rest = [r for r in eligible if r["name"] not in seen]
-    rest.sort(key=lambda r: (r.get("stargazers_count", 0), r.get("forks_count", 0), r.get("pushed_at", "")), reverse=True)
+    rest.sort(
+        key=lambda r: (r.get("stargazers_count", 0), r.get("forks_count", 0), r.get("pushed_at", "")),
+        reverse=True,
+    )
     for r in rest:
         if len(selected) >= limit:
             break
@@ -498,8 +469,10 @@ def select_featured_repos(
         meta = overrides.get(name, {})
         lm = repo_languages.get(name, {})
         has_breakdown = bool(lm)
-        sorted_langs = [k for k, _ in sorted(lm.items(), key=lambda kv: kv[1], reverse=True)] if lm else (
-            [r["language"]] if r.get("language") else []
+        sorted_langs = (
+            [k for k, _ in sorted(lm.items(), key=lambda kv: kv[1], reverse=True)]
+            if lm
+            else ([r["language"]] if r.get("language") else [])
         )
         tags: list[str] = []
         extras = meta.get("verified_extras", [])
@@ -515,7 +488,9 @@ def select_featured_repos(
             RepoInfo(
                 name=name,
                 display_name=meta.get("display_name") or name,
-                description=(meta.get("description") or r.get("description") or "Open-source project on GitHub.").strip(),
+                description=(
+                    meta.get("description") or r.get("description") or "Open-source project on GitHub."
+                ).strip(),
                 url=r.get("html_url") or r.get("url") or "",
                 primary_language=r.get("language") or (sorted_langs[0] if sorted_langs else "Code"),
                 languages=tags[:4],
@@ -535,7 +510,7 @@ def select_featured_repos(
 
 
 def classify_pr_status(state: str, *, merged: bool = False, is_draft: bool = False) -> str:
-    if is_draft and state.upper() != "MERGED":
+    if (is_draft or state.upper() == "DRAFT") and not merged and state.upper() in ("OPEN", "DRAFT"):
         return "DRAFT"
     if merged or state.upper() == "MERGED":
         return "MERGED"
@@ -571,7 +546,9 @@ def http_request(
         return resp.read(), getattr(resp, "status", 200), {k.lower(): v for k, v in resp.headers.items()}
 
 
-def fetch_public_contribution_calendar(username: str, warnings: list[str] | None = None) -> tuple[list[ContributionDay], bool]:
+def fetch_public_contribution_calendar(
+    username: str, warnings: list[str] | None = None
+) -> tuple[list[ContributionDay], bool]:
     """Fetch ONLY the anonymous public GitHub contribution calendar."""
     url = f"https://github.com/users/{urllib.parse.quote(username)}/contributions"
     try:
@@ -603,7 +580,11 @@ def fetch_avatar_fallback_data_uri(avatar_url: str, warnings: list[str] | None =
         raw, _, _ = http_request(url, headers={"Accept": "image/*"}, timeout=15)
         if not raw or len(raw) > 2_000_000:
             return ""
-        mime = "image/jpeg" if raw[:3] == b"\xff\xd8\xff" else ("image/webp" if raw[:4] == b"RIFF" else "image/png")
+        mime = (
+            "image/jpeg"
+            if raw[:3] == b"\xff\xd8\xff"
+            else ("image/webp" if raw[:4] == b"RIFF" else "image/png")
+        )
         return f"data:{mime};base64,{base64.b64encode(raw).decode('ascii')}"
     except Exception as exc:
         if warnings is not None:
@@ -623,7 +604,10 @@ def _parse_graphql_repo_nodes(
             continue
         stars = int(node.get("stargazerCount", 0))
         stars_sum += stars
-        edges = ((node.get("languages") or {}).get("edges")) or []
+        languages = node.get("languages") or {}
+        if (languages.get("pageInfo") or {}).get("hasNextPage"):
+            raise RuntimeError("Incomplete language breakdown")
+        edges = languages.get("edges") or []
         repo_languages[node["name"]] = {
             edge["node"]["name"]: int(edge["size"])
             for edge in edges
@@ -653,7 +637,9 @@ def _parse_graphql_repo_nodes(
     return stars_sum
 
 
-def _merge_socials(username: str, website_url: str, social_accounts: dict[str, str], config: dict[str, Any]) -> dict[str, str]:
+def _merge_socials(
+    username: str, website_url: str, social_accounts: dict[str, str], config: dict[str, Any]
+) -> dict[str, str]:
     fallback = config.get("contact_fallback", {})
     socials: dict[str, str] = {"github": f"https://github.com/{username}"}
     linkedin = social_accounts.get("linkedin") or fallback.get("linkedin") or ""
@@ -668,7 +654,9 @@ def _merge_socials(username: str, website_url: str, social_accounts: dict[str, s
     return socials
 
 
-def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrait_path: Path = DEFAULT_PORTRAIT_PATH) -> ProfileData:
+def fetch_via_graphql(
+    username: str, token: str, config: dict[str, Any], portrait_path: Path = DEFAULT_PORTRAIT_PATH
+) -> ProfileData:
     # Intentionally omit `email` and `contributionsCollection` — contributions are
     # fetched anonymously from GitHub's PUBLIC endpoint so private counts NEVER leak.
     initial_query = """
@@ -685,8 +673,6 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
         }
         followers { totalCount }
         following { totalCount }
-        pullRequests(states: [OPEN, MERGED, CLOSED]) { totalCount }
-        issues(states: [OPEN, CLOSED]) { totalCount }
         recentPRs: pullRequests(first: 25, orderBy: {field: UPDATED_AT, direction: DESC}) {
           nodes {
             number
@@ -728,7 +714,8 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
             repositoryTopics(first: 10) {
               nodes { topic { name } }
             }
-            languages(first: 8, orderBy: {field: SIZE, direction: DESC}) {
+            languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+              pageInfo { hasNextPage }
               edges { size node { name } }
             }
           }
@@ -763,7 +750,8 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
             repositoryTopics(first: 10) {
               nodes { topic { name } }
             }
-            languages(first: 8, orderBy: {field: SIZE, direction: DESC}) {
+            languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+              pageInfo { hasNextPage }
               edges { size node { name } }
             }
           }
@@ -792,7 +780,9 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
 
     raw_repos: list[dict[str, Any]] = []
     repo_languages: dict[str, dict[str, int]] = {}
-    total_stars = _parse_graphql_repo_nodes(repos_conn.get("nodes") or [], username, raw_repos, repo_languages)
+    total_stars = _parse_graphql_repo_nodes(
+        repos_conn.get("nodes") or [], username, raw_repos, repo_languages
+    )
 
     page_info = repos_conn.get("pageInfo") or {}
     guard = 0
@@ -802,28 +792,27 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
             "https://api.github.com/graphql",
             method="POST",
             headers={"Authorization": f"Bearer {token}"},
-            payload={"query": repos_page_query, "variables": {"login": username, "after": page_info["endCursor"]}},
+            payload={
+                "query": repos_page_query,
+                "variables": {"login": username, "after": page_info["endCursor"]},
+            },
         )
         p_body = json.loads(p_raw.decode("utf-8"))
         if p_body.get("errors"):
-            warnings.append(f"GraphQL pagination stopped at page {guard + 1}: {p_body['errors']}")
-            emit_warning(warnings[-1])
-            break
+            raise RuntimeError("Incomplete GitHub repository pagination")
         p_conn = ((p_body.get("data") or {}).get("user") or {}).get("repositories") or {}
-        total_stars += _parse_graphql_repo_nodes(p_conn.get("nodes") or [], username, raw_repos, repo_languages)
+        total_stars += _parse_graphql_repo_nodes(
+            p_conn.get("nodes") or [], username, raw_repos, repo_languages
+        )
         page_info = p_conn.get("pageInfo") or {}
 
+    if page_info.get("hasNextPage"):
+        raise RuntimeError("Incomplete repository list")
     if not raw_repos:
         raise RuntimeError("GraphQL returned zero repositories; refusing to overwrite assets")
 
     # PUBLIC contribution calendar ONLY (never private counts!)
     public_days, cal_ok = fetch_public_contribution_calendar(username, warnings=warnings)
-
-    # All-time PR & issue counts
-    pr_conn = user.get("pullRequests")
-    issue_conn = user.get("issues")
-    prs_val = int(pr_conn["totalCount"]) if isinstance(pr_conn, dict) and "totalCount" in pr_conn else None
-    issues_val = int(issue_conn["totalCount"]) if isinstance(issue_conn, dict) and "totalCount" in issue_conn else None
 
     # Recent PUBLIC pull requests (strictly exclude private repositories!)
     recent_prs: list[PullRequestItem] = []
@@ -834,7 +823,7 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
             if not node:
                 continue
             repo_obj = node.get("repository") or {}
-            if repo_obj.get("isPrivate"):
+            if repo_obj.get("isPrivate") is not False:
                 continue
             owner_login = ((repo_obj.get("owner") or {}).get("login")) or ""
             full_name = repo_obj.get("nameWithOwner") or ""
@@ -857,8 +846,14 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
                     is_external=owner_login.lower() != username.lower(),
                 )
             )
-        ext_first = sorted([p for p in recent_prs if p.is_external], key=lambda p: p.updated_at or p.created_at, reverse=True)
-        own_rest = sorted([p for p in recent_prs if not p.is_external], key=lambda p: p.updated_at or p.created_at, reverse=True)
+        ext_first = sorted(
+            [p for p in recent_prs if p.is_external], key=lambda p: p.updated_at or p.created_at, reverse=True
+        )
+        own_rest = sorted(
+            [p for p in recent_prs if not p.is_external],
+            key=lambda p: p.updated_at or p.created_at,
+            reverse=True,
+        )
         recent_prs = ext_first + own_rest
 
     social_accounts: dict[str, str] = {}
@@ -872,9 +867,13 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
         elif prov in ("generic", "website") and url and "portfolio" not in social_accounts:
             social_accounts["portfolio"] = url
 
-    lang_bytes, lang_repo_count, lang_unavail = aggregate_language_bytes(raw_repos, repo_languages, username, config)
+    lang_bytes, lang_repo_count, lang_unavail = aggregate_language_bytes(
+        raw_repos, repo_languages, username, config
+    )
     avatar_url = user.get("avatarUrl") or ""
-    portrait_uri = load_local_portrait_data_uri(portrait_path) or fetch_avatar_fallback_data_uri(avatar_url, warnings)
+    portrait_uri = load_local_portrait_data_uri(portrait_path) or fetch_avatar_fallback_data_uri(
+        avatar_url, warnings
+    )
 
     return ProfileData(
         username=user["login"],
@@ -887,17 +886,16 @@ def fetch_via_graphql(username: str, token: str, config: dict[str, Any], portrai
         total_stars=total_stars,
         followers=int((user.get("followers") or {}).get("totalCount", 0)),
         following=int((user.get("following") or {}).get("totalCount", 0)),
-        pull_requests=prs_val,
-        issues=issues_val,
         contribution_days=public_days if cal_ok else [],
         language_bytes=lang_bytes,
         language_repo_count=lang_repo_count,
         language_unavailable_count=lang_unavail,
-        top_languages=list(lang_bytes.keys())[:4],
         featured_repos=select_featured_repos(raw_repos, repo_languages, username, config, limit=4),
         recent_prs=recent_prs,
         prs_synced=prs_synced,
-        social_links=_merge_socials(user["login"], (user.get("websiteUrl") or "").strip(), social_accounts, config),
+        social_links=_merge_socials(
+            user["login"], (user.get("websiteUrl") or "").strip(), social_accounts, config
+        ),
         calendar_synced=cal_ok,
         calendar_complete=cal_ok,
         calendar_source="public",
@@ -917,7 +915,9 @@ def _next_link_url(link_header: str) -> str:
     return ""
 
 
-def fetch_via_rest(username: str, config: dict[str, Any], portrait_path: Path = DEFAULT_PORTRAIT_PATH) -> ProfileData:
+def fetch_via_rest(
+    username: str, config: dict[str, Any], portrait_path: Path = DEFAULT_PORTRAIT_PATH
+) -> ProfileData:
     warnings: list[str] = []
     user_raw, _, _ = http_request(f"https://api.github.com/users/{urllib.parse.quote(username)}")
     user = json.loads(user_raw.decode("utf-8"))
@@ -934,6 +934,8 @@ def fetch_via_rest(username: str, config: dict[str, Any], portrait_path: Path = 
         repos.extend(page_items)
         next_url = _next_link_url(resp_headers.get("link", ""))
 
+    if next_url:
+        raise RuntimeError("Incomplete REST repository list")
     if not repos:
         raise RuntimeError("REST API returned zero repositories; refusing to overwrite assets")
 
@@ -950,26 +952,50 @@ def fetch_via_rest(username: str, config: dict[str, Any], portrait_path: Path = 
             except Exception as exc:
                 warnings.append(f"REST languages fetch failed for {r['name']}: {exc}")
 
-    prs_count = issues_count = None
-    for q_type in ("pr", "issue"):
-        try:
-            sr, _, _ = http_request(
-                f"https://api.github.com/search/issues?q=author:{urllib.parse.quote(username)}+type:{q_type}&per_page=1",
-                timeout=12,
+    recent_prs = []
+    prs_synced = False
+    try:
+        query = urllib.parse.urlencode(
+            {"q": f"author:{username} type:pr is:public", "sort": "updated", "per_page": 25}
+        )
+        raw, _, _ = http_request(f"https://api.github.com/search/issues?{query}", timeout=12)
+        result = json.loads(raw)
+        if result.get("incomplete_results"):
+            raise RuntimeError("Incomplete PR search")
+        for row in result["items"]:
+            repo = row["repository_url"].split("/repos/")[1]
+            owner = repo.split("/")[0]
+            recent_prs.append(
+                PullRequestItem(
+                    number=row["number"],
+                    title=row["title"],
+                    repo_full_name=repo,
+                    owner=owner,
+                    url=row["html_url"],
+                    created_at=row["created_at"][:10],
+                    updated_at=row["updated_at"][:10],
+                    is_external=owner.lower() != username.lower(),
+                    status=classify_pr_status(
+                        row["state"],
+                        merged=bool(row["pull_request"].get("merged_at")),
+                        is_draft=row.get("draft", False),
+                    ),
+                )
             )
-            cnt = int(json.loads(sr.decode("utf-8")).get("total_count", 0))
-            if q_type == "pr":
-                prs_count = cnt
-            else:
-                issues_count = cnt
-        except Exception as exc:
-            warnings.append(f"REST search count failed for {q_type}: {exc}")
+        prs_synced = True
+    except Exception as exc:
+        warnings.append(f"Public PR search failed, preserving mission log: {exc}")
+        emit_warning(warnings[-1])
 
     # Public contribution calendar works even without a token!
     public_days, cal_ok = fetch_public_contribution_calendar(username, warnings=warnings)
-    lang_bytes, lang_repo_count, lang_unavail = aggregate_language_bytes(repos, repo_languages, username, config)
+    lang_bytes, lang_repo_count, lang_unavail = aggregate_language_bytes(
+        repos, repo_languages, username, config
+    )
     avatar_url = user.get("avatar_url") or ""
-    portrait_uri = load_local_portrait_data_uri(portrait_path) or fetch_avatar_fallback_data_uri(avatar_url, warnings)
+    portrait_uri = load_local_portrait_data_uri(portrait_path) or fetch_avatar_fallback_data_uri(
+        avatar_url, warnings
+    )
 
     return ProfileData(
         username=user["login"],
@@ -982,16 +1008,13 @@ def fetch_via_rest(username: str, config: dict[str, Any], portrait_path: Path = 
         total_stars=total_stars,
         followers=int(user.get("followers", 0)),
         following=int(user.get("following", 0)),
-        pull_requests=prs_count,
-        issues=issues_count,
         contribution_days=public_days if cal_ok else [],
         language_bytes=lang_bytes,
         language_repo_count=lang_repo_count,
         language_unavailable_count=lang_unavail,
-        top_languages=list(lang_bytes.keys())[:4],
         featured_repos=select_featured_repos(repos, repo_languages, username, config, limit=4),
-        recent_prs=[],
-        prs_synced=False,
+        recent_prs=recent_prs,
+        prs_synced=prs_synced,
         social_links=_merge_socials(user["login"], (user.get("blog") or "").strip(), {}, config),
         calendar_synced=cal_ok,
         calendar_complete=cal_ok,
@@ -1001,7 +1024,9 @@ def fetch_via_rest(username: str, config: dict[str, Any], portrait_path: Path = 
     )
 
 
-def load_from_snapshot(path: Path, config: dict[str, Any], portrait_path: Path = DEFAULT_PORTRAIT_PATH) -> ProfileData:
+def load_from_snapshot(
+    path: Path, config: dict[str, Any], portrait_path: Path = DEFAULT_PORTRAIT_PATH
+) -> ProfileData:
     snap = json.loads(path.read_text(encoding="utf-8"))
     user = snap["user"]
     raw_repos = snap.get("repos", [])
@@ -1014,11 +1039,19 @@ def load_from_snapshot(path: Path, config: dict[str, Any], portrait_path: Path =
         days = days[-EXPECTED_CALENDAR_DAYS:]
     cal_complete = is_complete_calendar(days)
 
-    portrait_uri = load_local_portrait_data_uri(portrait_path) or snap.get("portrait_data_uri", "") or snap.get("avatar_data_uri", "")
-    total_stars = int(snap["total_stars"]) if "total_stars" in snap else sum(
-        int(r.get("stargazers_count", 0)) for r in raw_repos
+    portrait_uri = (
+        load_local_portrait_data_uri(portrait_path)
+        or snap.get("portrait_data_uri", "")
+        or snap.get("avatar_data_uri", "")
     )
-    lang_bytes, lang_repo_count, lang_unavail = aggregate_language_bytes(raw_repos, repo_languages, username, config)
+    total_stars = (
+        int(snap["total_stars"])
+        if "total_stars" in snap
+        else sum(int(r.get("stargazers_count", 0)) for r in raw_repos)
+    )
+    lang_bytes, lang_repo_count, lang_unavail = aggregate_language_bytes(
+        raw_repos, repo_languages, username, config
+    )
     recent_prs = [
         PullRequestItem(
             number=int(p["number"]),
@@ -1026,7 +1059,9 @@ def load_from_snapshot(path: Path, config: dict[str, Any], portrait_path: Path =
             repo_full_name=p["repo_full_name"],
             owner=p["owner"],
             url=p["url"],
-            status=classify_pr_status(p["status"], merged=bool(p.get("merged")), is_draft=bool(p.get("is_draft"))),
+            status=classify_pr_status(
+                p["status"], merged=bool(p.get("merged")), is_draft=bool(p.get("is_draft"))
+            ),
             created_at=p["created_at"][:10],
             updated_at=p.get("updated_at", p["created_at"])[:10],
             is_external=bool(p.get("is_external", p["owner"].lower() != username.lower())),
@@ -1045,17 +1080,15 @@ def load_from_snapshot(path: Path, config: dict[str, Any], portrait_path: Path =
         total_stars=total_stars,
         followers=int(user.get("followers", 0)),
         following=int(user.get("following", 0)),
-        pull_requests=snap.get("pull_requests"),
-        issues=snap.get("issues"),
         contribution_days=days if cal_complete else [],
         language_bytes=lang_bytes,
         language_repo_count=lang_repo_count,
         language_unavailable_count=lang_unavail,
-        top_languages=list(lang_bytes.keys())[:4],
         featured_repos=select_featured_repos(raw_repos, repo_languages, username, config, limit=4),
         recent_prs=recent_prs,
         prs_synced="recent_prs" in snap,
-        social_links=snap.get("social_links") or _merge_socials(username, (user.get("blog") or "").strip(), {}, config),
+        social_links=snap.get("social_links")
+        or _merge_socials(username, (user.get("blog") or "").strip(), {}, config),
         calendar_synced=cal_complete,
         calendar_complete=cal_complete,
         calendar_source="public",
@@ -1063,130 +1096,174 @@ def load_from_snapshot(path: Path, config: dict[str, Any], portrait_path: Path =
     )
 
 
-# ---------------------------------------------------------------------------
-# Crisp 896px Dual-Theme Static SVGs (Zero Box-Soup, WCAG AA+ Light Contrast)
-# ---------------------------------------------------------------------------
+# The shell uses Aurora Nexus's diagonal accent lighting and rounded silhouette.
+def panel(t, w, h, title, body, accent="emerald", end="violet"):
+    a, b = t[accent], t[end]
+    base = "#0e182d" if t["name"] == "dark" else "#f8fbff"
+    opacity = ".20" if t["name"] == "dark" else ".10"
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">
+<title>{esc(title)}</title>
+<defs>
+<linearGradient id="aurora" x2="1" y2="1">
+<stop stop-color="{a}" stop-opacity="{opacity}"/><stop offset=".52" stop-color="{base}" stop-opacity="0"/>
+<stop offset="1" stop-color="{b}" stop-opacity="{opacity}"/></linearGradient>
+<linearGradient id="rim" x2="1" y2="1"><stop stop-color="{a}"/><stop offset="1" stop-color="{b}"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="17" fill="{base}"/>
+<rect x="1" y="1" width="{w-2}" height="{h-2}" rx="17" fill="url(#aurora)" stroke="url(#rim)" stroke-opacity=".55"/>
+<g font-family="{FONT_SANS}" fill="{t['text']}">{body}</g></svg>"""
 
 
-def render_skills_svg(config: dict[str, Any], t: dict[str, Any]) -> str:
-    """Frameless, generously spaced 5x2 grid of large 44px recognizable tech icons."""
-    skills: list[str] = list(config.get("declared_skills", []))
-    if not skills:
-        skills = ["C", "C++", "Python", "Java", "HTML", "CSS", "JavaScript", "TypeScript", "Vite", "Docker"]
-
-    W = 896
-    cols = 5 if len(skills) >= 6 else max(1, len(skills))
-    rows = math.ceil(len(skills) / cols)
-    row_h = 98
-    pad_y = 20
-    H = pad_y * 2 + rows * row_h
-
-    col_w = W / cols
-    icon_sz = 46
-    cells: list[str] = []
-    for idx, sk in enumerate(skills):
-        col = idx % cols
-        row = idx // cols
-        cx = col * col_w + col_w * 0.5
-        iy = pad_y + row * row_h + 10
-        cells.append(
-            f'<g>'
-            f'<g transform="translate({cx - icon_sz / 2:.1f}, {iy:.1f})">{tech_icon(sk, icon_sz)}</g>'
-            f'<text x="{cx:.1f}" y="{iy + icon_sz + 24:.1f}" text-anchor="middle" '
-            f'font-family="{FONT_SANS}" font-size="16" font-weight="600" fill="{t["text"]}">{esc(sk)}</text>'
-            f'</g>'
-        )
-
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="Technical skills: {esc(', '.join(skills))}">
-  <title>Core Technologies — {esc(', '.join(skills))}</title>
-  <rect x="0" y="0" width="{W}" height="{H}" rx="12" fill="{t['bg']}"/>
-  {''.join(cells)}
-</svg>
-"""
-
-
-def render_stats_languages_svg(profile: ProfileData, t: dict[str, Any]) -> str:
-    """Compact Editorial 4-metric strip + proportional language bar with AA+ contrast."""
-    W, H = 896, 178
-    stats = [
-        ("Public repos", format_compact(profile.public_repos), t["text"]),
-        ("Stars earned", format_compact(profile.total_stars), t["amber"]),
-        ("Followers", format_compact(profile.followers), t["cyan"]),
-        ("PRs all-time", format_compact(profile.pull_requests), t["emerald"]),
-    ]
-
-    col_w = (W - 40) / 4
-    stat_els: list[str] = []
-    for i, (lbl, val, col) in enumerate(stats):
-        sx = 20 + i * col_w
-        stat_els.append(
-            f'<text x="{sx:.1f}" y="42" font-family="{FONT_SANS}" font-size="36" font-weight="800" fill="{col}" letter-spacing="-0.025em">{esc(val)}</text>'
-            f'<text x="{sx:.1f}" y="66" font-family="{FONT_SANS}" font-size="14" font-weight="500" fill="{t["text_muted"]}">{esc(lbl)}</text>'
-        )
-
-    total_bytes = sum(profile.language_bytes.values())
-    ranked = sorted(profile.language_bytes.items(), key=lambda kv: kv[1], reverse=True)
-    shown = ranked[:6] if len(ranked) <= 6 else ranked[:5] + [("Other", sum(v for _, v in ranked[5:]))]
-
-    bar_x, bar_y, bar_w, bar_h = 20.0, 92.0, W - 40.0, 12.0
-    clip_id = f"lbar_{t['name']}"
-    bar_segs: list[str] = []
-    legend_els: list[str] = []
-
-    if total_bytes > 0:
-        cur_x = bar_x
-        for i, (lang, b_cnt) in enumerate(shown):
-            frac = b_cnt / total_bytes
-            seg_w = max(4.0, frac * bar_w - (2.0 if i < len(shown) - 1 else 0.0))
-            lc = lang_color(lang, t["name"])
-            bar_segs.append(f'<rect x="{cur_x:.1f}" y="{bar_y:.1f}" width="{seg_w:.1f}" height="{bar_h:.1f}" fill="{lc}"/>')
-            cur_x += frac * bar_w
-
-        # Clean evenly spaced legend row below bar (uppercase-aware width estimate)
-        def _lbl_w(s: str, fs: float) -> float:
-            return sum(fs * (0.76 if c.isupper() else (0.38 if c in "iIl." else 0.58)) for c in s)
-
-        lx = bar_x
-        ly = 132.0
-        for lang, b_cnt in shown:
-            pct = (b_cnt / total_bytes) * 100.0
-            pct_str = f"{pct:.1f}%" if pct >= 0.1 else "<0.1%"
-            lc = lang_color(lang, t["name"])
-            lw = _lbl_w(lang, 14.0)
-            pw = len(pct_str) * 8.4
-            legend_els.append(
-                f'<circle cx="{lx + 5:.1f}" cy="{ly - 4.5:.1f}" r="5" fill="{lc}"/>'
-                f'<text x="{lx + 15:.1f}" y="{ly:.1f}" font-family="{FONT_SANS}" font-size="14" font-weight="700" fill="{t["text"]}">{esc(lang)}</text>'
-                f'<text x="{lx + 15 + lw + 8:.1f}" y="{ly:.1f}" font-family="{FONT_MONO}" font-size="13.5" font-weight="600" fill="{t["text_muted"]}">{esc(pct_str)}</text>'
-            )
-            lx += 15 + lw + 8 + pw + 24
-    else:
-        bar_segs.append(f'<rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" fill="{t["bar_bg"]}"/>')
-
-    unavail_note = f" ({profile.language_unavailable_count} unavailable)" if profile.language_unavailable_count > 0 else ""
-    foot = (
-        f"Code share by bytes across {profile.language_repo_count} owned non-fork repos "
-        f"({format_bytes(total_bytes)}){unavail_note}. Excludes forks, profile repo & config files."
+def label(x, y, s, size, weight=600, color="inherit", anchor="start", limit=None):
+    # Bound long API strings, including unbroken repository names.
+    estimate = (
+        sum(0.32 if c in " .ilI,:!" else 0.95 if c in "MW@" or ord(c) > 255 else 0.56 for c in str(s)) * size
+    )
+    fit = f' textLength="{limit}" lengthAdjust="spacingAndGlyphs"' if limit and estimate > limit else ""
+    return (
+        f'<text x="{x}" y="{y}" font-size="{size}" font-weight="{weight}" '
+        f'fill="{color}" text-anchor="{anchor}"{fit}>{esc(s)}</text>'
     )
 
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}" role="img" aria-label="GitHub snapshot and language distribution">
-  <title>Snapshot &amp; Languages — {esc(profile.username)}</title>
-  <defs>
-    <clipPath id="{clip_id}"><rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6"/></clipPath>
-  </defs>
-  <rect x="0" y="0" width="{W}" height="{H}" rx="12" fill="{t['bg']}"/>
-  {''.join(stat_els)}
-  <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="6" fill="{t['bar_bg']}"/>
-  <g clip-path="url(#{clip_id})">{''.join(bar_segs)}</g>
-  {''.join(legend_els)}
-  <text x="{bar_x}" y="162" font-family="{FONT_SANS}" font-size="12.5" font-weight="500" fill="{t['text_muted']}">{esc(foot)}</text>
-</svg>
-"""
+
+def place(x, y, content):
+    return f'<g transform="translate({x} {y})">{content}</g>'
 
 
-# ---------------------------------------------------------------------------
-# Media Data Payload Export (consumed by scripts/render_media.mjs)
-# ---------------------------------------------------------------------------
+def render_skills_svg(config, t, mobile=False):
+    skills = config["declared_skills"]
+    w, cols = (360, 3) if mobile else (846, 5)
+    body = label(24, 36, "Tech Stack", 23, 800, t["cyan"])
+    rows = math.ceil(len(skills) / cols)
+    balance = mobile and rows > 1 and len(skills) % cols == 1
+    for i, skill in enumerate(skills):
+        row, col = divmod(i, cols)
+        n = min(cols, len(skills) - row * cols)
+        if balance and i >= (rows - 2) * cols:
+            row, col = divmod(i - (rows - 2) * cols, 2)
+            row += rows - 2
+            n = 2
+        x = w / 2 + (col - (n - 1) / 2) * (w - 24) / cols
+        y = 48 + row * 98
+        body += place(x - 27, y, tech_icon(skill, 54))
+        body += label(
+            x, y + 75, skill, 17 if mobile else 19, 650, anchor="middle", limit=(w - 24) // cols - 5
+        )
+    return panel(t, w, 48 + 98 * rows, "Tech Stack", body)
+
+
+def render_project(repo, t):
+    a = t[repo.accent_key]
+    body = place(18, 16, ui_icon(repo.icon_kind, a, 35))
+    body += label(61, 43, repo.display_name, 26, 800, limit=323)
+    shot = DEFAULT_PROJECTS_IMG_DIR / (slug_stem(repo.name) + ".jpg")
+    if shot.is_file():
+        image = base64.b64encode(shot.read_bytes()).decode()
+        body += (
+            '<clipPath id="screen"><rect x="18" y="62" width="374" height="178" rx="10"/></clipPath>'
+            f'<image x="18" y="62" width="374" height="178" clip-path="url(#screen)" '
+            f'preserveAspectRatio="xMidYMin slice" href="data:image/jpeg;base64,{image}"/>'
+        )
+    else:
+        body += place(137, 82, ui_icon(repo.icon_kind, a, 136))
+    lines = textwrap.wrap(repo.description, 39, max_lines=3, placeholder="…")
+    for i, line in enumerate(lines):
+        body += label(19, 270 + i * 23, line, 17, 500, t["text_sec"], limit=370)
+    for i, lang in enumerate(repo.languages):
+        body += place(17 + i * 41, 337, tech_icon(lang, 33))
+    for i, (icon, value) in enumerate([("star", repo.stars), ("fork", repo.forks)]):
+        x = 234 + i * 82
+        body += place(x, 341, ui_icon(icon, a, 24))
+        body += label(x + 29, 360, format_compact(value), 17, limit=46)
+    return panel(
+        t,
+        410,
+        388,
+        repo.display_name,
+        body,
+        repo.accent_key,
+        "cyan" if repo.accent_key == "violet" else "violet",
+    )
+
+
+def render_mission(pr, t, mobile=False):
+    w = 360 if mobile else 846
+    accent = {"OPEN": "emerald", "MERGED": "violet", "DRAFT": "cyan", "CLOSED": "coral"}[pr.status]
+    a = t[accent]
+    body = place(15, 12, ui_icon("pr", a, 24))
+    body += label(46, 31, pr.status.title(), 17, 750, a)
+    body += label(w - 18, 31, format_date_short(pr.created_at), 16, 550, t["text_sec"], "end")
+    repo = f"{pr.repo_full_name}#{pr.number}"
+    body += label(
+        18 if mobile else 132, 58 if mobile else 31, repo, 16, 650, a, limit=w - (36 if mobile else 302)
+    )
+    lines = textwrap.wrap(pr.title, 35 if mobile else 84)
+    y = 85 if mobile else 62
+    for i, line in enumerate(lines):
+        body += label(18, y + i * 23, line, 17 if mobile else 18, limit=w - 36)
+    return panel(t, w, y + 19 + 23 * (len(lines) - 1), repo, body, accent, accent)
+
+
+def render_stats_languages_svg(profile, t, mobile=False):
+    w = 360 if mobile else 846
+    metrics = [
+        ("repo", "Code repos", profile.language_repo_count, "emerald"),
+        ("following", "Following", profile.following, "cyan"),
+        ("code", "Code size", format_bytes(sum(profile.language_bytes.values())), "violet"),
+    ]
+    body = ""
+    for i, (icon, name, value, key) in enumerate(metrics):
+        x = w * (i + 0.5) / 3
+        body += place(x - 15, 16, ui_icon(icon, t[key], 30))
+        body += label(x, 78, value, 23 if mobile else 31, 800, anchor="middle", limit=w // 3 - 10)
+        body += label(x, 103, name, 16 if mobile else 18, 600, t["text_sec"], "middle")
+    body += f'<path d="M20 124H{w-20}" stroke="{t["divider"]}"/>'
+    body += label(
+        w / 2 if mobile else 32, 165, "Language Reactor", 25, 800, t["cyan"], "middle" if mobile else "start"
+    )
+    items = list(profile.language_bytes.items())
+    total = sum(profile.language_bytes.values())
+    cx, cy = (180, 300) if mobile else (160, 305)
+    offset = 0
+    body += label(cx, cy + 5, len(items), 46, 800, anchor="middle")
+    body += label(cx, cy + 34, "languages", 18, 600, t["text_sec"], "middle")
+    body += f'<circle cx="{cx}" cy="{cy}" r="76" stroke="{t["cyan"]}" stroke-opacity=".55" stroke-dasharray="3 6" fill="none"/>'
+    y = 453 if mobile else 167
+    for i, (lang, count) in enumerate(items):
+        pct = count * 100 / total
+        color = {"JavaScript": "#f2c226", "Python": "#18b8aa", "TypeScript": "#4778ee", "C": "#9373ff"}.get(
+            lang, lang_color(lang, t["name"])
+        )
+        body += (
+            f'<circle cx="{cx}" cy="{cy}" r="98" fill="none" stroke="{color}" stroke-width="31" '
+            f'pathLength="100" stroke-dasharray="{pct} {100-pct}" stroke-dashoffset="{-offset}" transform="rotate(-90 {cx} {cy})"/>'
+        )
+        offset += pct
+        x = 18 if mobile else 333
+        body += place(x, y - 22, tech_icon(lang, 28))
+        body += label(x + 37, y, lang, 17, limit=134)
+        body += f'<rect x="{x+178}" y="{y-14}" width="14" height="14" rx="4" fill="{color}"/>'
+        body += label(x + 266, y, f"{pct:.1f}%" if pct >= 0.05 else "<0.1%", 17, 700, anchor="end")
+        if not mobile:
+            body += f'<rect x="{x+280}" y="{y-12}" width="100" height="9" rx="4" fill="{t["bar_bg"]}"/>'
+            body += f'<rect x="{x+280}" y="{y-12}" width="{pct}" height="9" rx="4" fill="{color}"/>'
+            body += label(w - 28, y, format_bytes(count), 17, 500, t["text_sec"], "end")
+        y += 38
+    return panel(t, w, max(440, y - 4), "Language Reactor", body, "cyan")
+
+
+SOCIALS = {
+    "github": ("GitHub", "violet"),
+    "linkedin": ("LinkedIn", "cyan"),
+    "portfolio": ("Portfolio", "emerald"),
+    "email": ("Email", "coral"),
+}
+
+
+def render_button(kind, t):
+    name, key = SOCIALS[kind]
+    body = place(15, 16, ui_icon(kind, t[key], 34)) + label(57, 41, name, 21, 750)
+    return panel(t, 172, 66, name, body, key, key)
 
 
 def build_media_payload(profile: ProfileData, config: dict[str, Any]) -> dict[str, Any]:
@@ -1196,12 +1273,13 @@ def build_media_payload(profile: ProfileData, config: dict[str, Any]) -> dict[st
         "name": profile.name,
         "location": profile.location,
         "bio": profile.bio,
-        "roles": config.get("hero_roles") or [
-            "Software Developer",
-            "Open Source Contributor",
-            "CS Undergraduate",
-        ],
+        "roles": config["hero_roles"],
         "portrait_data_uri": profile.portrait_data_uri,
+        "quick": [
+            ["Public repos", profile.public_repos],
+            ["Stars earned", profile.total_stars],
+            ["Followers", profile.followers],
+        ],
         "calendar_days": [{"date": d.date, "count": d.count} for d in profile.contribution_days],
         "calendar_stats": cal_stats,
         "calendar_synced": profile.calendar_synced and profile.calendar_complete,
@@ -1223,172 +1301,175 @@ def _replace_marker_block(text: str, marker: str, new_body: str) -> str:
     return pattern.sub(lambda _: replacement, text, count=1)
 
 
-def build_projects_markdown(
-    profile: ProfileData,
-    asset_prefix: str = "./assets",
-    projects_img_dir: Path = DEFAULT_PROJECTS_IMG_DIR,
-) -> str:
-    """Nocturne spotlight card for #1 project + clean 3-column table for #2-#4."""
-    repos = profile.featured_repos[:4]
-    if not repos:
-        return ""
-
-    def find_img(repo: RepoInfo) -> str:
-        slug = slug_stem(repo.name)
-        for ext in ("jpg", "jpeg", "png", "webp"):
-            if (projects_img_dir / f"{slug}.{ext}").exists():
-                return f"{asset_prefix}/projects/{slug}.{ext}"
-        return ""
-
-    def links_line(repo: RepoInfo) -> str:
-        parts = [f'<a href="{esc(repo.url)}"><strong>Source ↗</strong></a>']
-        if repo.homepage:
-            parts.append(f'<a href="{esc(repo.homepage)}"><strong>Live Demo ↗</strong></a>')
-        return " &nbsp;·&nbsp; ".join(parts)
-
-    lead = repos[0]
-    lead_img = find_img(lead)
-    lead_stack = " · ".join(lead.languages[:4]) if lead.languages else lead.primary_language
-    lead_img_cell = (
-        f'<a href="{esc(lead.url)}"><img src="{lead_img}" alt="{esc(lead.display_name)} screenshot" width="100%" /></a>'
-        if lead_img
-        else ""
+def picture(file, alt, width="100%", responsive=True):
+    sources = []
+    for folder, screen in ([("mobile/", "(max-width: 767px) and "), ("", "")] if responsive else [("", "")]):
+        for theme in ("dark", "light"):
+            path = f"./assets/{theme}/{folder}{file}"
+            media = screen + f"(prefers-color-scheme: {theme})"
+            if file.endswith(".gif"):
+                sources.append(
+                    f'<source media="{media} and (prefers-reduced-motion: reduce)" srcset="{path[:-4]}-static.png" />'
+                )
+            sources.append(f'<source media="{media}" srcset="{path}" />')
+    return (
+        "<picture>"
+        + "".join(sources)
+        + f'<img src="./assets/dark/{file}" alt="{esc(alt)}" width="{width}" /></picture>'
     )
-    lead_meta = f'<sub><code>{esc(lead_stack)}</code>' + (f" &nbsp;·&nbsp; ★ {lead.stars}" if lead.stars > 0 else "") + "</sub>"
 
-    blocks: list[str] = [
-        "<table>",
-        "  <tr>",
-        f'    <td width="54%" valign="middle">{lead_img_cell}</td>',
-        '    <td width="46%" valign="middle">',
-        f'      <sub><strong>SPOTLIGHT</strong></sub><br />',
-        f'      <h3><a href="{esc(lead.url)}">{esc(lead.display_name)}</a></h3>',
-        f'      <p>{esc(lead.description)}</p>',
-        f'      <p>{lead_meta}</p>',
-        f'      <p>{links_line(lead)}</p>',
-        "    </td>",
-        "  </tr>",
-        "</table>",
+
+def link(url, content):
+    if not re.match(r"^(https?://|mailto:)", url, re.I):
+        return content
+    return f'<a href="{esc(url)}">{content}</a>'
+
+
+def centered(content):
+    return f'<p align="center">{content}</p>'
+
+
+def build_projects_markdown(profile):
+    sections = []
+    for i in range(0, len(profile.featured_repos), 2):
+        images, actions = [], []
+        for repo in profile.featured_repos[i : i + 2]:
+            name = esc(repo.display_name)
+            alt = f"{repo.display_name} — {repo.description} Built with {', '.join(repo.languages)}."
+            art = picture(f"project-{slug_stem(repo.name)}.svg", alt, "410", False)
+            images.append(link(repo.url, art))
+            compact_name = name.replace(" ", "&nbsp;").replace("-", "&#8209;")
+            links = link(repo.url, f"<strong>{compact_name}</strong>&nbsp;source")
+            if repo.homepage.startswith(("https://", "http://")):
+                links += "&nbsp;·&nbsp;" + link(repo.homepage, "Demo&nbsp;↗")
+            actions.append(links)
+        sections.extend([centered(" ".join(images)), centered(" &emsp; ".join(actions))])
+    return "\n\n".join(sections)
+
+
+def external_prs(profile):
+    return [pr for pr in profile.recent_prs if pr.is_external]
+
+
+def build_missions_markdown(profile):
+    prs = external_prs(profile)
+    if not prs:
+        return "No external pull requests in the latest public activity."
+    top = prs[:5]
+    counts = [
+        f"{n} {status.lower()}"
+        for status in ("OPEN", "MERGED", "CLOSED", "DRAFT")
+        if (n := sum(pr.status == status for pr in prs))
     ]
-
-    rest = repos[1:4]
-    if rest:
-        # Clean horizontal media rows — crisp on BOTH 896px desktop AND 360px mobile!
-        blocks.extend(["", "<table>"])
-        for r in rest:
-            r_img = find_img(r)
-            img_cell = (
-                f'<a href="{esc(r.url)}"><img src="{r_img}" alt="{esc(r.display_name)} screenshot" width="100%" /></a>'
-                if r_img
-                else ""
-            )
-            star_txt = f" &nbsp;·&nbsp; ★ {r.stars}" if r.stars > 0 else ""
-            r_stack = " · ".join(r.languages[:3]) if r.languages else r.primary_language
-            blocks.extend([
-                "  <tr>",
-                f'    <td width="34%" valign="middle">{img_cell}</td>',
-                '    <td width="66%" valign="middle">',
-                f'      <strong><a href="{esc(r.url)}">{esc(r.display_name)}</a></strong>{star_txt}<br />',
-                f"      <sub>{esc(r.description)}</sub><br />",
-                f'      <sub><code>{esc(r_stack)}</code> &nbsp;·&nbsp; {links_line(r)}</sub>',
-                "    </td>",
-                "  </tr>",
-            ])
-        blocks.append("</table>")
-
-    return "\n".join(blocks)
-
-
-def build_missions_markdown(profile: ProfileData) -> str:
-    """Directly clickable top 5 external PRs (mobile-friendly list) + expandable archive."""
-    ext_prs = [p for p in profile.recent_prs if p.is_external]
-    shown = ext_prs if ext_prs else profile.recent_prs
-    if not shown:
-        return "_No recent public external pull requests found in the latest GitHub API window._"
-
-    top = shown[:5]
-    rest = shown[5:12]
-    open_cnt = sum(1 for p in ext_prs if p.status == "OPEN")
-    merged_cnt = sum(1 for p in ext_prs if p.status == "MERGED")
-
-    def item_md(pr: PullRequestItem) -> str:
-        title = pr.title.replace("[", "\\[").replace("]", "\\]")
-        d_txt = format_date_short(pr.created_at)
-        return f"- `{pr.status}` &nbsp; **[{pr.repo_full_name}#{pr.number}]({pr.url})** — {title} *({d_txt})*"
-
     lines = [
-        f"<sub>Recent public pull requests across external repositories · **{open_cnt} open**, **{merged_cnt} merged** in latest API window.</sub>",
-        "",
+        f"Showing **{len(top)} of {len(prs)}** external pull requests in the latest fetch · "
+        + " · ".join(counts)
     ]
-    lines.extend(item_md(p) for p in top)
-
-    if rest:
-        lines.extend([
-            "",
-            "<details>",
-            f"<summary>View {len(rest)} more pull requests</summary>",
-            "",
-        ])
-        lines.extend(item_md(p) for p in rest)
-        lines.extend(["", "</details>"])
-
-    return "\n".join(lines)
-
-
-def build_socials_markdown(profile: ProfileData) -> str:
-    items = [
-        ("GitHub", f"@{profile.username}", profile.social_links.get("github", "")),
-        ("LinkedIn", "sbalaji0627", profile.social_links.get("linkedin", "")),
-        ("Portfolio", profile.social_links.get("portfolio", "").replace("https://", "").replace("http://", "").rstrip("/"), profile.social_links.get("portfolio", "")),
-        ("Email", profile.social_links.get("email", ""), f"mailto:{profile.social_links.get('email', '')}" if profile.social_links.get("email") else ""),
-    ]
-    links = [f"**[{lbl}]({href})** `{sub}`" for lbl, sub, href in items if href and lbl.lower() in profile.social_links]
-    return " &nbsp;·&nbsp; ".join(links)
+    rows = []
+    for i, pr in enumerate(prs):
+        repo = f"{pr.repo_full_name}#{pr.number}"
+        desc = f"{pr.status} · {repo} — {pr.title} · {format_date_short(pr.created_at)}"
+        if i < len(top):
+            rows.append(link(pr.url, picture(f"mission-{i}.svg", desc)))
+        else:
+            rows.append("<p>" + link(pr.url, esc(desc)) + "</p>")
+    lines.append("<p>" + "<br />\n".join(rows[:5]) + "</p>")
+    if len(rows) > 5:
+        lines.extend(
+            [
+                "<details>\n<summary>View " + str(len(rows) - 5) + " more pull requests</summary>",
+                *rows[5:],
+                "</details>",
+            ]
+        )
+    return "\n\n".join(lines)
 
 
-def update_readme_sections(
-    readme_path: Path,
-    profile: ProfileData,
-    projects_img_dir: Path = DEFAULT_PROJECTS_IMG_DIR,
-) -> bool:
+def build_socials_markdown(profile):
+    buttons = []
+    for kind, (name, _) in SOCIALS.items():
+        url = profile.social_links.get(kind)
+        if url:
+            dest = "mailto:" + url if kind == "email" else url
+            buttons.append(link(dest, picture(f"social-{kind}.svg", name + " · " + url, "136", False)))
+    return centered(" ".join(buttons))
+
+
+def update_readme_sections(readme_path: Path, profile: ProfileData, config=None) -> bool:
     if not readme_path.exists():
         return False
+    config = config or load_config()
     original = readme_path.read_text(encoding="utf-8")
-    updated = original
-
+    blocks = {
+        "ABOUT": esc(config["about_summary"])
+        + "\n\n"
+        + centered(picture("skills.svg", ", ".join(config["declared_skills"]))),
+        "HERO": centered(
+            link(
+                profile.social_links.get("github", ""),
+                picture("hero.gif", profile.name + " · " + " · ".join(config["hero_roles"])),
+            )
+        ),
+    }
+    if profile.calendar_complete:
+        stats = compute_calendar_stats(profile.contribution_days)
+        desc = f"{stats['total']} public contributions over {stats['active_days']} active days from {stats['period_start']} to {stats['period_end']}."
+        blocks["CITY"] = (
+            centered(picture("city.gif", desc))
+            + "\n\n"
+            + (
+                "<details>\n<summary>Static images and calendar details</summary>\n\n"
+                + centered(picture("hero-static.png", profile.name))
+                + "\n\n"
+                + centered(picture("city-static.png", desc))
+                + "\n\n"
+                + desc
+                + " The first 27 weeks run across the back district. The remaining weeks run across the front. "
+                "Each tile represents one day from the public GitHub graph. Tower height follows the square root of daily activity.\n\n</details>"
+            )
+        )
+    if profile.language_bytes and not profile.language_unavailable_count:
+        total = sum(profile.language_bytes.values())
+        alt = ", ".join(f"{k} {v/total:.1%}" for k, v in profile.language_bytes.items())
+        blocks["STATS"] = centered(picture("stats-languages.svg", "Language Reactor · " + alt))
     if profile.featured_repos:
-        updated = _replace_marker_block(updated, "PROJECTS", build_projects_markdown(profile, projects_img_dir=projects_img_dir))
+        blocks["PROJECTS"] = build_projects_markdown(profile)
     if profile.prs_synced:
-        updated = _replace_marker_block(updated, "MISSIONS", build_missions_markdown(profile))
+        blocks["MISSIONS"] = build_missions_markdown(profile)
     if profile.social_links:
-        updated = _replace_marker_block(updated, "SOCIALS", build_socials_markdown(profile))
-
-    if updated == original:
-        return False
-    atomic_write_text(readme_path, updated)
-    return True
+        blocks["SOCIALS"] = build_socials_markdown(profile)
+    updated = original
+    for marker, body in blocks.items():
+        updated = _replace_marker_block(updated, marker, body)
+    return atomic_write_text(readme_path, updated) if updated != original else False
 
 
 def generate_svgs(profile: ProfileData, out_dir: Path, config: dict[str, Any]) -> list[Path]:
-    written: list[Path] = []
-    for mode, t in THEMES.items():
-        mdir = out_dir / mode
-        mdir.mkdir(parents=True, exist_ok=True)
-
-        sk_p = mdir / "skills.svg"
-        atomic_write_svg(sk_p, render_skills_svg(config, t))
-        written.append(sk_p)
-
-        sl_p = mdir / "stats-languages.svg"
-        if not profile.language_bytes and sl_p.exists():
-            emit_warning(f"Preserving existing {mode}/stats-languages.svg (empty language breakdown).")
-        else:
-            atomic_write_svg(sl_p, render_stats_languages_svg(profile, t))
-            written.append(sl_p)
+    written = []
+    for mode, theme in THEMES.items():
+        root = out_dir / mode
+        cards = {
+            root / f"project-{slug_stem(r.name)}.svg": render_project(r, theme)
+            for r in profile.featured_repos
+        }
+        for kind in SOCIALS:
+            if profile.social_links.get(kind):
+                cards[root / f"social-{kind}.svg"] = render_button(kind, theme)
+        for mobile in (False, True):
+            folder = root / "mobile" if mobile else root
+            cards[folder / "skills.svg"] = render_skills_svg(config, theme, mobile)
+            if profile.language_bytes and not profile.language_unavailable_count:
+                cards[folder / "stats-languages.svg"] = render_stats_languages_svg(profile, theme, mobile)
+            if profile.prs_synced:
+                for i, pr in enumerate(external_prs(profile)[:5]):
+                    cards[folder / f"mission-{i}.svg"] = render_mission(pr, theme, mobile)
+        for path, body in cards.items():
+            atomic_write_svg(path, body)
+            written.append(path)
     return written
 
 
-def detect_username(cli_username: str | None) -> str:
+def detect_username(cli_username: str | None, config) -> str:
     if cli_username:
         return cli_username
     owner = os.environ.get("GITHUB_REPOSITORY_OWNER")
@@ -1397,15 +1478,19 @@ def detect_username(cli_username: str | None) -> str:
     full = os.environ.get("GITHUB_REPOSITORY", "")
     if "/" in full:
         return full.split("/", 1)[0]
-    return "Balaji-Coder06"
+    return config["username"]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate Aurora Nexus Hybrid profile assets & data.")
+    parser = argparse.ArgumentParser(description="Generate Aurora Nexus profile assets & data.")
     parser.add_argument("--username", help="GitHub username (defaults to GITHUB_REPOSITORY_OWNER).")
-    parser.add_argument("--output-dir", default="assets", help="Output directory (creates dark/ and light/ subdirs).")
+    parser.add_argument(
+        "--output-dir", default="assets", help="Output directory (creates dark/ and light/ subdirs)."
+    )
     parser.add_argument("--config", default=str(DEFAULT_CONFIG_PATH), help="Path to profile-config.json.")
-    parser.add_argument("--portrait", default=str(DEFAULT_PORTRAIT_PATH), help="Path to independent square portrait image.")
+    parser.add_argument(
+        "--portrait", default=str(DEFAULT_PORTRAIT_PATH), help="Path to independent square portrait image."
+    )
     parser.add_argument("--readme", help="Optional README.md path to update AUTO marker sections.")
     parser.add_argument("--input-json", help="Optional local JSON snapshot for offline generation/testing.")
     parser.add_argument("--media-data-out", help="Write JSON payload consumed by scripts/render_media.mjs.")
@@ -1413,10 +1498,9 @@ def main() -> int:
 
     out_dir = Path(args.output_dir)
     portrait_path = Path(args.portrait)
-    config = load_config(Path(args.config))
-    username = detect_username(args.username)
-
     try:
+        config = load_config(Path(args.config))
+        username = detect_username(args.username, config)
         if args.input_json:
             profile = load_from_snapshot(Path(args.input_json), config, portrait_path)
         else:
@@ -1451,7 +1535,7 @@ def main() -> int:
         mp.write_text(json.dumps(build_media_payload(profile, config)), encoding="utf-8")
         print(f"[ok] Wrote media payload -> {mp} (public calendar synced: {profile.calendar_complete})")
     if args.readme:
-        changed = update_readme_sections(Path(args.readme), profile)
+        changed = update_readme_sections(Path(args.readme), profile, config)
         if changed:
             print(f"[ok] Synchronized dynamic sections in {args.readme}")
     print(f"[ok] Generated {len(written)} SVG asset(s) in {out_dir}")

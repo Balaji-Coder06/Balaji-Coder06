@@ -1,4 +1,4 @@
-"""Regression test suite for Aurora Nexus Hybrid profile generator.
+"""Regression test suite for Aurora Nexus profile generator.
 
 Pure Python stdlib unittest suite — creates zero persistent fixtures or
 generated artifacts inside the repository.
@@ -25,8 +25,7 @@ import generate as g  # noqa: E402
 
 def make_days(count_fn, num_days: int = 365, start: dt.date = dt.date(2026, 1, 3)) -> list[dict]:
     return [
-        {"date": (start + dt.timedelta(days=i)).isoformat(), "count": count_fn(i)}
-        for i in range(num_days)
+        {"date": (start + dt.timedelta(days=i)).isoformat(), "count": count_fn(i)} for i in range(num_days)
     ]
 
 
@@ -35,7 +34,11 @@ def make_public_contrib_html(days: list[dict]) -> str:
     for i, d in enumerate(days):
         tid = f"contribution-day-component-{i}"
         rows.append(f'<td id="{tid}" data-date="{d["date"]}" data-level="1"></td>')
-        lbl = "No contributions" if d["count"] == 0 else f'{d["count"]} contribution{"s" if d["count"] != 1 else ""}'
+        lbl = (
+            "No contributions"
+            if d["count"] == 0
+            else f'{d["count"]} contribution{"s" if d["count"] != 1 else ""}'
+        )
         rows.append(f'<tool-tip for="{tid}">{lbl} on {d["date"]}.</tool-tip>')
     return "\n".join(rows)
 
@@ -53,10 +56,54 @@ def _inline_snap() -> dict:
             "following": 20,
         },
         "repos": [
-            {"name": "RailGuard", "description": "AI crack detection", "html_url": "https://github.com/Balaji-Coder06/RailGuard", "homepage": "", "stargazers_count": 0, "forks_count": 0, "fork": False, "archived": False, "language": "JavaScript", "pushed_at": "2026-10-18T00:00:00Z"},
-            {"name": "Weather-Sentinel", "description": "Weather risk platform", "html_url": "https://github.com/Balaji-Coder06/Weather-Sentinel", "homepage": "https://weathersentinel.netlify.app/", "stargazers_count": 0, "forks_count": 0, "fork": False, "archived": False, "language": "TypeScript", "pushed_at": "2026-08-14T00:00:00Z"},
-            {"name": "MHA-DokuWiki", "description": "Wiki clone", "html_url": "https://github.com/Balaji-Coder06/MHA-DokuWiki", "homepage": "https://balaji-coder06.github.io/MHA-DokuWiki/", "stargazers_count": 44, "forks_count": 0, "fork": False, "archived": False, "language": "HTML", "pushed_at": "2026-01-24T00:00:00Z"},
-            {"name": "Campus-Connect", "description": "Discussion site", "html_url": "https://github.com/Balaji-Coder06/Campus-Connect", "homepage": "https://balaji-coder06.github.io/Campus-Connect/", "stargazers_count": 1, "forks_count": 0, "fork": False, "archived": False, "language": "HTML", "pushed_at": "2025-09-14T00:00:00Z"},
+            {
+                "name": "RailGuard",
+                "description": "AI crack detection",
+                "html_url": "https://github.com/Balaji-Coder06/RailGuard",
+                "homepage": "",
+                "stargazers_count": 0,
+                "forks_count": 0,
+                "fork": False,
+                "archived": False,
+                "language": "JavaScript",
+                "pushed_at": "2026-10-18T00:00:00Z",
+            },
+            {
+                "name": "Weather-Sentinel",
+                "description": "Weather risk platform",
+                "html_url": "https://github.com/Balaji-Coder06/Weather-Sentinel",
+                "homepage": "https://weathersentinel.netlify.app/",
+                "stargazers_count": 0,
+                "forks_count": 0,
+                "fork": False,
+                "archived": False,
+                "language": "TypeScript",
+                "pushed_at": "2026-08-14T00:00:00Z",
+            },
+            {
+                "name": "MHA-DokuWiki",
+                "description": "Wiki clone",
+                "html_url": "https://github.com/Balaji-Coder06/MHA-DokuWiki",
+                "homepage": "https://balaji-coder06.github.io/MHA-DokuWiki/",
+                "stargazers_count": 44,
+                "forks_count": 0,
+                "fork": False,
+                "archived": False,
+                "language": "HTML",
+                "pushed_at": "2026-01-24T00:00:00Z",
+            },
+            {
+                "name": "Campus-Connect",
+                "description": "Discussion site",
+                "html_url": "https://github.com/Balaji-Coder06/Campus-Connect",
+                "homepage": "https://balaji-coder06.github.io/Campus-Connect/",
+                "stargazers_count": 1,
+                "forks_count": 0,
+                "fork": False,
+                "archived": False,
+                "language": "HTML",
+                "pushed_at": "2025-09-14T00:00:00Z",
+            },
         ],
         "repo_languages": {
             "RailGuard": {"JavaScript": 1000, "Python": 500, "Dockerfile": 50},
@@ -68,8 +115,24 @@ def _inline_snap() -> dict:
         "pull_requests": 13,
         "issues": 0,
         "recent_prs": [
-            {"number": 10829, "title": "Fix declaring types", "repo_full_name": "openrewrite/rewrite", "owner": "openrewrite", "url": "https://github.com/openrewrite/rewrite/pull/10829", "status": "OPEN", "created_at": "2026-12-31"},
-            {"number": 71185, "title": "Focus border fix", "repo_full_name": "freeCodeCamp/freeCodeCamp", "owner": "freeCodeCamp", "url": "https://github.com/freeCodeCamp/freeCodeCamp/pull/71185", "status": "MERGED", "created_at": "2026-10-20"},
+            {
+                "number": 10829,
+                "title": "Fix declaring types",
+                "repo_full_name": "openrewrite/rewrite",
+                "owner": "openrewrite",
+                "url": "https://github.com/openrewrite/rewrite/pull/10829",
+                "status": "OPEN",
+                "created_at": "2026-12-31",
+            },
+            {
+                "number": 71185,
+                "title": "Focus border fix",
+                "repo_full_name": "freeCodeCamp/freeCodeCamp",
+                "owner": "freeCodeCamp",
+                "url": "https://github.com/freeCodeCamp/freeCodeCamp/pull/71185",
+                "status": "MERGED",
+                "created_at": "2026-10-20",
+            },
         ],
     }
 
@@ -86,7 +149,11 @@ class TestPublicContributionsAndIntegrity(unittest.TestCase):
 
     def test_exact_365_validation(self):
         def mk(n: int, c: int = 1):
-            return [g.ContributionDay((dt.date(2026, 1, 3) + dt.timedelta(days=i)).isoformat(), c) for i in range(n)]
+            return [
+                g.ContributionDay((dt.date(2026, 1, 3) + dt.timedelta(days=i)).isoformat(), c)
+                for i in range(n)
+            ]
+
         self.assertFalse(g.is_complete_calendar([]))
         self.assertFalse(g.is_complete_calendar(mk(364)))
         self.assertTrue(g.is_complete_calendar(mk(365)))
@@ -109,36 +176,80 @@ class TestPublicContributionsAndIntegrity(unittest.TestCase):
 
     def test_fetch_graphql_uses_public_calendar_and_excludes_private_prs(self):
         cfg = g.load_config()
-        gql_body = json.dumps({
-            "data": {
-                "user": {
-                    "login": "Balaji-Coder06",
-                    "name": "Balaji S",
-                    "bio": "",
-                    "location": "Chennai",
-                    "avatarUrl": "https://avatars.githubusercontent.com/u/1?v=4",
-                    "websiteUrl": "https://sbalajiportfolio.is-a.dev/",
-                    "socialAccounts": {"nodes": []},
-                    "followers": {"totalCount": 22},
-                    "following": {"totalCount": 20},
-                    "pullRequests": {"totalCount": 13},
-                    "issues": {"totalCount": 0},
-                    "recentPRs": {
-                        "nodes": [
-                            {"number": 1, "title": "Private", "url": "u", "state": "OPEN", "isDraft": False, "createdAt": "2026-12-30", "updatedAt": "2026-12-30", "merged": False, "repository": {"nameWithOwner": "org/priv", "isPrivate": True, "owner": {"login": "org"}}},
-                            {"number": 2, "title": "Public", "url": "u", "state": "CLOSED", "isDraft": False, "createdAt": "2026-12-31", "updatedAt": "2026-12-31", "merged": True, "repository": {"nameWithOwner": "org/pub", "isPrivate": False, "owner": {"login": "org"}}},
-                        ]
-                    },
-                    "repositories": {
-                        "totalCount": 1,
-                        "pageInfo": {"hasNextPage": False, "endCursor": None},
-                        "nodes": [
-                            {"name": "RailGuard", "description": "d", "url": "u", "homepageUrl": "", "stargazerCount": 0, "forkCount": 0, "isFork": False, "isArchived": False, "pushedAt": "2026-10-18T00:00:00Z", "updatedAt": "2026-10-18T00:00:00Z", "primaryLanguage": {"name": "JavaScript"}, "repositoryTopics": {"nodes": []}, "languages": {"edges": [{"size": 500, "node": {"name": "JavaScript"}}]}}
-                        ],
-                    },
+        gql_body = json.dumps(
+            {
+                "data": {
+                    "user": {
+                        "login": "Balaji-Coder06",
+                        "name": "Balaji S",
+                        "bio": "",
+                        "location": "Chennai",
+                        "avatarUrl": "https://avatars.githubusercontent.com/u/1?v=4",
+                        "websiteUrl": "https://sbalajiportfolio.is-a.dev/",
+                        "socialAccounts": {"nodes": []},
+                        "followers": {"totalCount": 22},
+                        "following": {"totalCount": 20},
+                        "pullRequests": {"totalCount": 13},
+                        "issues": {"totalCount": 0},
+                        "recentPRs": {
+                            "nodes": [
+                                {
+                                    "number": 1,
+                                    "title": "Private",
+                                    "url": "u",
+                                    "state": "OPEN",
+                                    "isDraft": False,
+                                    "createdAt": "2026-12-30",
+                                    "updatedAt": "2026-12-30",
+                                    "merged": False,
+                                    "repository": {
+                                        "nameWithOwner": "org/priv",
+                                        "isPrivate": True,
+                                        "owner": {"login": "org"},
+                                    },
+                                },
+                                {
+                                    "number": 2,
+                                    "title": "Public",
+                                    "url": "u",
+                                    "state": "CLOSED",
+                                    "isDraft": False,
+                                    "createdAt": "2026-12-31",
+                                    "updatedAt": "2026-12-31",
+                                    "merged": True,
+                                    "repository": {
+                                        "nameWithOwner": "org/pub",
+                                        "isPrivate": False,
+                                        "owner": {"login": "org"},
+                                    },
+                                },
+                            ]
+                        },
+                        "repositories": {
+                            "totalCount": 1,
+                            "pageInfo": {"hasNextPage": False, "endCursor": None},
+                            "nodes": [
+                                {
+                                    "name": "RailGuard",
+                                    "description": "d",
+                                    "url": "u",
+                                    "homepageUrl": "",
+                                    "stargazerCount": 0,
+                                    "forkCount": 0,
+                                    "isFork": False,
+                                    "isArchived": False,
+                                    "pushedAt": "2026-10-18T00:00:00Z",
+                                    "updatedAt": "2026-10-18T00:00:00Z",
+                                    "primaryLanguage": {"name": "JavaScript"},
+                                    "repositoryTopics": {"nodes": []},
+                                    "languages": {"edges": [{"size": 500, "node": {"name": "JavaScript"}}]},
+                                }
+                            ],
+                        },
+                    }
                 }
             }
-        }).encode("utf-8")
+        ).encode("utf-8")
         pub_html = make_public_contrib_html(make_days(lambda i: 1 if i < 10 else 0)).encode("utf-8")
 
         def fake_http(url, **kw):
@@ -188,7 +299,14 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
 
     def test_readme_structure_navigation_and_markers(self):
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf-8")
-        for heading in ("## About", "## Contribution City", "## Featured Projects", "## Open Source", "## Stats & Languages", "## Connect"):
+        for heading in (
+            "## About",
+            "## Living Contribution City",
+            "## Featured Projects",
+            "## Open Source",
+            "## Stats & Languages",
+            "## Connect",
+        ):
             self.assertIn(heading, readme)
         # Ensure Featured Projects appears before Open Source and Stats
         self.assertLess(readme.index("## Featured Projects"), readme.index("## Open Source"))
@@ -219,15 +337,21 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
         for lang, col in g.LIGHT_LANG_COLORS.items():
             self.assertGreaterEqual(cr(col, "#FFFFFF"), 4.5, f"Light color for {lang} ({col}) fails WCAG AA")
         for key in ("emerald", "cyan", "amber", "violet", "coral", "text_muted"):
-            self.assertGreaterEqual(cr(g.THEMES["light"][key], "#FFFFFF"), 4.5, f"Light theme {key} fails WCAG AA")
+            self.assertGreaterEqual(
+                cr(g.THEMES["light"][key], "#FFFFFF"), 4.5, f"Light theme {key} fails WCAG AA"
+            )
 
     def test_auth_error_exits_nonzero_without_overwriting(self):
         with tempfile.TemporaryDirectory() as td:
-            exc = urllib.error.HTTPError("https://api.github.com/graphql", 401, "Unauthorized", {}, io.BytesIO(b"Bad"))
+            exc = urllib.error.HTTPError(
+                "https://api.github.com/graphql", 401, "Unauthorized", {}, io.BytesIO(b"Bad")
+            )
             with (
                 mock.patch.dict(os.environ, {"GITHUB_TOKEN": "tok", "GITHUB_ACTIONS": "true"}, clear=False),
                 mock.patch.object(g, "http_request", side_effect=exc),
-                mock.patch.object(sys, "argv", ["generate.py", "--username", "Balaji-Coder06", "--output-dir", td]),
+                mock.patch.object(
+                    sys, "argv", ["generate.py", "--username", "Balaji-Coder06", "--output-dir", td]
+                ),
                 mock.patch.object(sys, "stderr", io.StringIO()),
             ):
                 self.assertEqual(g.main(), 1)
@@ -247,7 +371,8 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
             snap_p.write_text(json.dumps(_inline_snap()), encoding="utf-8")
             p = g.load_from_snapshot(snap_p, g.load_config())
             written = g.generate_svgs(p, td_p / "assets", g.load_config())
-            self.assertEqual(len(written), 4)
+            self.assertEqual(len(written), 32)
+            self.assertEqual(set(written), set((td_p / "assets").rglob("*.svg")))
             rm = td_p / "README.md"
             rm.write_text(
                 "<!-- AUTO:PROJECTS:START -->\nOLD\n<!-- AUTO:PROJECTS:END -->\n"
@@ -260,6 +385,97 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
             self.assertIn("RailGuard", txt)
             self.assertIn("openrewrite/rewrite#10829", txt)
             self.assertNotIn("OLD", txt)
+
+
+class TestAuroraNexus(unittest.TestCase):
+    def test_theme_media_and_static_fallbacks(self):
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf8")
+        self.assertIn("prefers-reduced-motion: reduce", readme)
+        self.assertNotIn("<table", readme)
+        for src in re.findall(r'(?:src|srcset)="(\./assets/[^"]+)"', readme):
+            self.assertTrue((REPO_ROOT / src).is_file(), src)
+        for theme in ("dark", "light"):
+            for path in ("", "mobile"):
+                for name in ("hero", "city"):
+                    root = REPO_ROOT / "assets" / theme / path
+                    gif = (root / f"{name}.gif").read_bytes()
+                    png = (root / f"{name}-static.png").read_bytes()
+                    self.assertIn(b"NETSCAPE2.0\x03\x01\x00\x00", gif)
+                    self.assertGreater(gif.count(b"\x21\xf9\x04"), 24)
+                    self.assertLess(len(gif), 2_500_000)
+                    for i in range(2):
+                        self.assertEqual(
+                            int.from_bytes(gif[6 + i * 2 : 8 + i * 2], "little"),
+                            int.from_bytes(png[16 + i * 4 : 20 + i * 4], "big"),
+                        )
+
+    def test_sync_and_partial_response(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = pathlib.Path(td)
+            snap = root / "snapshot.json"
+            snap.write_text(json.dumps(_inline_snap()), encoding="utf8")
+            cfg = g.load_config()
+            profile = g.load_from_snapshot(snap, cfg)
+            readme = root / "README.md"
+            readme.write_bytes((REPO_ROOT / "README.md").read_bytes())
+            g.update_readme_sections(readme, profile, cfg)
+            self.assertFalse(g.update_readme_sections(readme, profile, cfg))
+            old = readme.read_bytes()
+            profile.prs_synced = False
+            profile.recent_prs = []
+            profile.calendar_complete = False
+            profile.contribution_days = []
+            profile.language_unavailable_count = 1
+            profile.language_bytes = {"Java": 1}
+            self.assertFalse(g.build_media_payload(profile, cfg)["calendar_synced"])
+            self.assertFalse(g.update_readme_sections(readme, profile, cfg))
+            self.assertEqual(old, readme.read_bytes())
+            cfg["about_summary"] = "Test <script>"
+            self.assertTrue(g.update_readme_sections(readme, profile, cfg))
+            self.assertIn("Test &lt;script&gt;", readme.read_text(encoding="utf8"))
+
+    def test_reactor_uses_code_bytes(self):
+        p = g.ProfileData("user", "Test", "", language_bytes={"Java": 3, "CSS": 1})
+        for mobile in (False, True):
+            svg = g.render_stats_languages_svg(p, g.THEMES["light"], mobile)
+            self.assertIn('stroke-dasharray="75.0 25.0"', svg)
+            self.assertIn("25.0%", svg)
+
+    def test_external_log_only_and_link_safety(self):
+        prs = [
+            g.PullRequestItem(
+                i,
+                "<test>",
+                "org/repo",
+                "org",
+                f"https://github.com/org/repo/pull/{i}",
+                "MERGED",
+                "2026-01-01",
+                is_external=i != 0,
+            )
+            for i in range(7)
+        ]
+        p = g.ProfileData("user", "Test", "", recent_prs=prs)
+        log = g.build_missions_markdown(p)
+        self.assertIn("5 of 6", log)
+        self.assertIn("6 merged", log)
+        self.assertIn("<details>", log)
+        self.assertNotIn("repo#0", log)
+        self.assertNotIn("<test>", log)
+        self.assertEqual(g.link("javascript:alert(1)", "safe"), "safe")
+
+    def test_unknown_calendar_text_rejected(self):
+        with self.assertRaises(ValueError):
+            g.parse_public_contributions_html(
+                make_public_contrib_html(make_days(lambda _: 1, 1)).replace("1 contribution", "Unknown")
+            )
+
+    def test_featured_discovery(self):
+        snap = _inline_snap()
+        snap["repos"].append({"name": "NewProject", "topics": ["featured"]})
+        cards = g.select_featured_repos(snap["repos"], snap["repo_languages"], "user", g.load_config())
+        self.assertEqual(cards[0].name, "NewProject")
+        self.assertEqual(len(cards), 4)
 
 
 if __name__ == "__main__":

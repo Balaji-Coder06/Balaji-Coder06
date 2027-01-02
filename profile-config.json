@@ -1,12 +1,13 @@
 {
   "_comment": "Non-API metadata that GitHub does not expose automatically. All metrics, repos, PRs, language bytes, and public contribution graphs are fetched live from GitHub.",
+  "username": "Balaji-Coder06",
   "default_bio": "Computer Science Undergraduate | Software Developer | Open Source Contributor",
   "hero_roles": [
     "Software Developer",
     "Open Source Contributor",
     "CS Undergraduate · Chennai"
   ],
-  "about_summary": "CSE undergraduate from Chennai building pragmatic web products, AI-assisted tools, and open-source fixes. Focused on clean architecture, readable interfaces, and shipping things that hold up in production.",
+  "about_summary": "I’m a computer science undergraduate in Chennai. I build web applications and computer vision tools, from interfaces for student communities to railway track inspection software. I also contribute fixes to open-source developer tools.",
   "declared_skills": [
     "C",
     "C++",
@@ -31,28 +32,32 @@
   "repo_metadata_overrides": {
     "RailGuard": {
       "display_name": "RailGuard",
-      "description": "AI-based railway track defect and crack detection system powered by YOLO11s, FastAPI, React & Docker with real-time annotated crack bounding boxes.",
-      "verified_extras": ["Docker"],
+      "description": "Detects cracks in railway tracks with YOLO11s and marks defects on images in a React dashboard.",
+      "verified_extras": [
+        "Docker"
+      ],
       "accent_key": "emerald",
       "icon": "shield"
     },
     "Weather-Sentinel": {
       "display_name": "Weather Sentinel",
-      "description": "Context-aware weather risk platform for outdoor activity safety insights and optimal timing windows.",
-      "verified_extras": ["Vite"],
+      "description": "Helps people plan outdoor activities by comparing weather risks across different times of day.",
+      "verified_extras": [
+        "Vite"
+      ],
       "accent_key": "cyan",
       "icon": "cloud"
     },
     "MHA-DokuWiki": {
       "display_name": "MHA-DokuWiki",
-      "description": "Fan-made My Hero Academia wiki clone built with semantic HTML and responsive CSS.",
+      "description": "A responsive fan wiki for My Hero Academia built with semantic HTML and CSS.",
       "verified_extras": [],
       "accent_key": "amber",
       "icon": "book"
     },
     "Campus-Connect": {
       "display_name": "Campus Connect",
-      "description": "Inter-college student community platform for discussions, events, and collaboration. Frontend Developer role (UI & interactions).",
+      "description": "A community for college students to share events and discussions. I built the frontend and interactions.",
       "verified_extras": [],
       "accent_key": "violet",
       "icon": "users"

@@ -82,5 +82,5 @@ jobs:
             echo "No asset or README changes detected."
             exit 0
           fi
-          git commit -m "chore: update Aurora Nexus hybrid profile assets [skip ci]"
+          git commit -m "chore: update Aurora Nexus profile assets [skip ci]"
           git push
