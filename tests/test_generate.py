@@ -364,6 +364,8 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
         self.assertIn("scripts/render_media.mjs", wf)
         self.assertIn("assets/portrait.jpg", wf)
         self.assertIn("git add assets/ README.md", wf)
+        self.assertIn('cron: "*/5 * * * *"', wf)
+        self.assertIn("python scripts/version_assets.py", wf)
         self.assertIn("[skip ci]", wf)
 
     def test_snapshot_generation_and_readme_update(self):

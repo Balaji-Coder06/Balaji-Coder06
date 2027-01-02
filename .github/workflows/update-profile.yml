@@ -2,8 +2,7 @@ name: Update Profile README Assets
 
 on:
   schedule:
-    # Poll between peak hour boundaries.
-    - cron: "3-58/5 * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
   repository_dispatch:
     types: [refresh-profile]
