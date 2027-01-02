@@ -110,7 +110,7 @@ CSE undergraduate from Chennai building pragmatic web products, AI-assisted tool
     <td width="66%" valign="middle">
       <strong><a href="https://github.com/Balaji-Coder06/Campus-Connect">Campus Connect</a></strong> &nbsp;·&nbsp; ★ 1<br />
       <sub>Inter-college student community platform for discussions, events, and collaboration. Frontend Developer role (UI &amp; interactions).</sub><br />
-      <sub><code>HTML · JavaScript · CSS</code> &nbsp;·&nbsp; <a href="https://github.com/Balaji-Coder06/Campus-Connect"><strong>Source ↗</strong></a> &nbsp;·&nbsp; <a href="https://balaji-coder06.github.io/Campus-Connect/"><strong>Live Demo ↗</strong></a></sub>
+      <sub><code>HTML · CSS · JavaScript</code> &nbsp;·&nbsp; <a href="https://github.com/Balaji-Coder06/Campus-Connect"><strong>Source ↗</strong></a> &nbsp;·&nbsp; <a href="https://balaji-coder06.github.io/Campus-Connect/"><strong>Live Demo ↗</strong></a></sub>
     </td>
   </tr>
 </table>
