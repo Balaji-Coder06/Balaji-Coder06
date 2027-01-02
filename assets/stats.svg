@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="316" viewBox="0 0 1200 316" role="img" aria-label="GitHub Statistics Dashboard for Balaji-Coder06">
+  <title>Population — GitHub Statistics for Balaji-Coder06</title>
+  <defs>
+    <linearGradient id="statsBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#07403D"/>
+      <stop offset="50%" stop-color="#062B2C"/>
+      <stop offset="100%" stop-color="#051B22"/>
+    </linearGradient>
+    <radialGradient id="statsGlow" cx="10%" cy="0%" r="48%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#062B2C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="statsBorder" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5EEAD4" stop-opacity="0.56"/>
+      <stop offset="55%" stop-color="#238C82" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#175254" stop-opacity="0.46"/>
+    </linearGradient>
+    <clipPath id="statsClip">
+      <rect x="2" y="2" width="1196" height="312" rx="22"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#statsClip)">
+    <rect x="0" y="0" width="1200" height="316" fill="url(#statsBg)"/>
+    <rect x="0" y="0" width="1200" height="316" fill="url(#statsGlow)"/>
+    
+    <g transform="translate(28.0, 26.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><circle cx="10" cy="10" r="3.5" fill="none" stroke="#5EEAD4" stroke-width="1.8"/><line x1="2" y1="10" x2="6.5" y2="10" stroke="#5EEAD4" stroke-width="1.8" stroke-linecap="round"/><line x1="13.5" y1="10" x2="18" y2="10" stroke="#5EEAD4" stroke-width="1.8" stroke-linecap="round"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">TOTAL CONTRIBUTIONS</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">—</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Requires GraphQL sync</text>
+    </g>
+    <g transform="translate(318.5, 26.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><path d="M4 3.5h9a2 2 0 0 1 2 2v11H5.5A1.5 1.5 0 0 1 4 15V3.5z" fill="none" stroke="#5EEAD4" stroke-width="1.7" stroke-linejoin="round"/><path d="M4 13.5h11" stroke="#5EEAD4" stroke-width="1.5"/><line x1="7.5" y1="7" x2="11.5" y2="7" stroke="#5EEAD4" stroke-width="1.5" stroke-linecap="round"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">PUBLIC REPOSITORIES</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">21</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Verified on GitHub</text>
+    </g>
+    <g transform="translate(609.0, 26.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><polygon points="10,2.5 12.2,7.2 17.4,7.8 13.6,11.3 14.6,16.5 10,13.9 5.4,16.5 6.4,11.3 2.6,7.8 7.8,7.2" fill="none" stroke="#5EEAD4" stroke-width="1.7" stroke-linejoin="round"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">TOTAL STARS EARNED</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">52</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Across public repos</text>
+    </g>
+    <g transform="translate(899.5, 26.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><circle cx="8" cy="7" r="2.8" fill="none" stroke="#5EEAD4" stroke-width="1.7"/><path d="M3 16c0-2.6 2.2-4.2 5-4.2s5 1.6 5 4.2" fill="none" stroke="#5EEAD4" stroke-width="1.7" stroke-linecap="round"/><circle cx="14.2" cy="7.8" r="2" fill="none" stroke="#5EEAD4" stroke-width="1.4" stroke-opacity="0.8"/><path d="M14.2 12c1.8.3 3.1 1.5 3.1 3.5" fill="none" stroke="#5EEAD4" stroke-width="1.4" stroke-linecap="round" stroke-opacity="0.8"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">FOLLOWERS</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">22</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">20 following</text>
+    </g>
+    <g transform="translate(28.0, 167.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><circle cx="5.5" cy="4.5" r="2" fill="none" stroke="#5EEAD4" stroke-width="1.7"/><circle cx="5.5" cy="15.5" r="2" fill="none" stroke="#5EEAD4" stroke-width="1.7"/><circle cx="14.5" cy="15.5" r="2" fill="none" stroke="#5EEAD4" stroke-width="1.7"/><line x1="5.5" y1="6.5" x2="5.5" y2="13.5" stroke="#5EEAD4" stroke-width="1.7"/><path d="M11 4.5h1.5a2 2 0 0 1 2 2v7" fill="none" stroke="#5EEAD4" stroke-width="1.7" stroke-linecap="round"/><polyline points="12.5,3 10.7,4.5 12.5,6" fill="none" stroke="#5EEAD4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">PULL REQUESTS</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">—</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Requires GraphQL sync</text>
+    </g>
+    <g transform="translate(318.5, 167.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><circle cx="10" cy="10" r="7" fill="none" stroke="#5EEAD4" stroke-width="1.7"/><circle cx="10" cy="10" r="1.6" fill="#5EEAD4"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">ISSUES OPENED</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">—</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Requires GraphQL sync</text>
+    </g>
+    <g transform="translate(609.0, 167.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><path d="M11.2 2.5L4.8 11h4.6l-.8 6.5 6.6-8.5h-4.8z" fill="none" stroke="#5EEAD4" stroke-width="1.7" stroke-linejoin="round"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">CURRENT STREAK</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">—</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Requires GraphQL sync</text>
+    </g>
+    <g transform="translate(899.5, 167.0)">
+      <rect x="0" y="0" width="272.5" height="123.0" rx="15" fill="#041F22" fill-opacity="0.62" stroke="#238C82" stroke-opacity="0.46" stroke-width="1"/>
+      <line x1="16" y1="0.8" x2="256.5" y2="0.8" stroke="#5EEAD4" stroke-opacity="0.22" stroke-width="1"/>
+      <rect x="18" y="16" width="32" height="32" rx="9" fill="#0B3E3B" stroke="#2DD4BF" stroke-opacity="0.30" stroke-width="1"/>
+      <g transform="translate(24, 22)"><path d="M6 3.5h8v4.5a4 4 0 0 1-8 0V3.5z" fill="none" stroke="#5EEAD4" stroke-width="1.7" stroke-linejoin="round"/><path d="M6 5.5H3.8a1.8 1.8 0 0 0 0 3.6H6M14 5.5h2.2a1.8 1.8 0 0 1 0 3.6H14" fill="none" stroke="#5EEAD4" stroke-width="1.5" stroke-linecap="round"/><line x1="10" y1="12" x2="10" y2="15.5" stroke="#5EEAD4" stroke-width="1.7"/><line x1="6.8" y1="16" x2="13.2" y2="16" stroke="#5EEAD4" stroke-width="1.7" stroke-linecap="round"/></g>
+      <text x="62" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="10.5" font-weight="700" fill="#99F6E4" letter-spacing="0.12em">LONGEST STREAK</text>
+      <text x="18" y="88" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="34" font-weight="800" fill="#CCFBF1" letter-spacing="-0.02em">—</text>
+      <text x="18" y="109" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="11.5" font-weight="500" fill="#6BB3AA">Requires GraphQL sync</text>
+    </g>
+  </g>
+
+  <rect x="2" y="2" width="1196" height="312" rx="22" fill="none" stroke="url(#statsBorder)" stroke-width="1.5"/>
+</svg>

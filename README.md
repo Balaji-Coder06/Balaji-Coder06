@@ -1,86 +1,86 @@
-# 👾 Yo, I’m **Balaji S** 🚀  
----
-<div align="center">
-  <a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Rubik+Glitch&size=30&duration=3500&pause=650&color=FF0033&center=true&vCenter=true&width=700&lines=Aspiring+Software+Engineer;Full+Stack+Developer+%7C+Problem+Solver;Tech+Enthusiast+%7C+Code+Ninja;Just+a+cool+silent+guy+with+skills!!" alt="Typing introo" />
-</a>
-</div> 
-
----
-
-## 🌌 About Me  
-- 👨‍💻 CSE Student | Code. Build. Scale.
-- 🧠 Logic × Creativity → Solutions
-- 🌌 Exploring tech, breaking limits
-- 🔥 Ordinary is boring. Extraordinary is mine.
-
----
-
-## 🚀 Tech Arsenal  
-<div align="center">
-
-<img src="https://skillicons.dev/icons?i=c" height="35" style="margin:5px"/>
-<img src="https://skillicons.dev/icons?i=cpp" height="35" style="margin:5px"/>
-<img src="https://skillicons.dev/icons?i=python" height="35" style="margin:5px"/>
-<img src="https://skillicons.dev/icons?i=java" height="35" style="margin:5px"/>
-<img src="https://skillicons.dev/icons?i=html" height="35" style="margin:5px"/>
-<img src="https://skillicons.dev/icons?i=css" height="35" style="margin:5px"/>
-<img src="https://skillicons.dev/icons?i=js" height="35" style="margin:5px"/>
-
-</div>
-
----
-
-## 🛸 Featured Project  
-
-### 🚀 **Campus Connect**  
-A **student community platform** built to bridge inter-college discussions, events, and collaboration.  
-👉 *Frontend Developer* role with focus on clean UI and smooth interactions.  
-
----
-
-## 📈 GitHub Stats  
-<div align="center" style="display:flex; justify-content:center; gap:15px; flex-wrap: wrap;">
-
-<img src="https://github-readme-statssss.vercel.app/api?username=Balaji-Coder06&show_icons=true&theme=tokyonight&title_color=FF0033&icon_color=FF0033&text_color=ffffff&bg_color=000000" height="170" width="400" />
-<img src="https://github-readme-statssss.vercel.app/api/top-langs/?username=Balaji-Coder06&layout=compact&theme=tokyonight&title_color=FF0033&text_color=ffffff&bg_color=000000" height="170" width="358" />
-<img src="https://github-readme-streak-stats-teal-ten.vercel.app/api/?user=Balaji-Coder06&theme=dark&ring=FF0033&fire=FF0033&currStreakLabel=FF0033&background=000000&cache_seconds=21600" height="170" width="400" />
-
-</div>
-
----
-
-## 🐍 Contribution Graph  
-<div align="center">
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/Balaji-Coder06/Balaji-Coder06/output/pacman-contribution-graph-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/Balaji-Coder06/Balaji-Coder06/output/pacman-contribution-graph.svg">
-  <img alt="pacman contribution graph" src="https://raw.githubusercontent.com/Balaji-Coder06/Balaji-Coder06/output/pacman-contribution-graph.svg">
-</picture>
-</div>
-
----
-
-## 🌐 Connect With Me  
 <p align="center">
-  <a href="mailto:sbalaji272006@gmail.com"><img src="https://img.shields.io/static/v1?message=Gmail&logo=gmail&label=&color=D14836&logoColor=white&labelColor=&style=for-the-badge" height="35" alt="gmail logo" /></a>
-  <a href="https://www.linkedin.com/in/sbalaji0627"><img src="https://img.shields.io/static/v1?message=LinkedIn&logo=linkedin&label=&color=0077B5&logoColor=white&labelColor=&style=for-the-badge" height="35" alt="linkedin logo"  /></a>
-  <img src="https://komarev.com/ghpvc/?username=Balaji-Coder06&color=blue" alt="Profile Views"/>
+  <a href="https://github.com/Balaji-Coder06">
+    <img src="./assets/hero.svg" alt="Balaji S (@Balaji-Coder06) — Computer Science Undergraduate, Software Developer, Open Source Contributor" width="100%" />
+  </a>
 </p>
 
----
+<p align="center">
+  <img src="./assets/about.svg" alt="About Balaji S and core tech stack: C, C++, Python, Java, HTML, CSS, JavaScript, TypeScript, Vite, and Docker" width="100%" />
+</p>
 
-<div align="center">
+## The city I built this year
 
-### ⚡ Final Vibe:  
-<div align="center">
-  <a href="https://git.io/typing-svg">
-  <img src="https://readme-typing-svg.herokuapp.com?font=Rubik+Glitch&size=30&duration=3500&pause=550&color=FFFF00&center=true&vCenter=true&width=700&lines=Keep+it+Silent...;Keep+it+Deadly...;Silent+coder+by+day,+cosmic+hacker+by+night" alt="Animated hacker ending" />
-</a>
-</div>
+<p align="center">
+  <img src="./assets/contribution-city.svg" alt="Contribution City — 3D isometric visualization of Balaji S's GitHub contributions over the last 365 days" width="100%" />
+</p>
 
-</div>
+## Population
 
----
+<p align="center">
+  <img src="./assets/stats.svg" alt="GitHub statistics dashboard showing 365-day contributions and streaks, repositories, stars, followers, and all-time pull requests and issues" width="100%" />
+</p>
 
-> 💬 *"Code is my weapon, logic is my ammo, I hack the cosmos one repo at a time."*
+## Landmarks
+
+<p align="center">
+  <a href="https://github.com/Balaji-Coder06/RailGuard">
+    <img src="./assets/railguard.svg" alt="RailGuard — AI-based railway track defect and crack detection system" width="49%" />
+  </a>
+  <a href="https://github.com/Balaji-Coder06/Weather-Sentinel">
+    <img src="./assets/weather-sentinel.svg" alt="Weather Sentinel — context-aware weather risk platform" width="49%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>
+    <strong>RailGuard:</strong> <a href="https://github.com/Balaji-Coder06/RailGuard">Source</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <strong>Weather Sentinel:</strong> <a href="https://github.com/Balaji-Coder06/Weather-Sentinel">Source</a> &amp; <a href="https://weathersentinel.netlify.app/">Live Demo</a>
+  </sub>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Balaji-Coder06/MHA-DokuWiki">
+    <img src="./assets/mha-dokuwiki.svg" alt="MHA-DokuWiki — Fan-made My Hero Academia wiki clone built with HTML and CSS" width="49%" />
+  </a>
+  <a href="https://github.com/Balaji-Coder06/Campus-Connect">
+    <img src="./assets/campus-connect.svg" alt="Campus Connect — Student community platform for inter-college discussions, events, and collaboration (Frontend Developer role)" width="49%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>
+    <strong>MHA-DokuWiki:</strong> <a href="https://github.com/Balaji-Coder06/MHA-DokuWiki">Source</a> &amp; <a href="https://balaji-coder06.github.io/MHA-DokuWiki/">Live Demo</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <strong>Campus Connect:</strong> <a href="https://github.com/Balaji-Coder06/Campus-Connect">Source</a> &amp; <a href="https://balaji-coder06.github.io/Campus-Connect/">Live Demo</a>
+  </sub>
+</p>
+
+## Visit
+
+<p align="center">
+  <a href="https://github.com/Balaji-Coder06">
+    <img src="./assets/social-github.svg" alt="GitHub — @Balaji-Coder06" width="23.5%" />
+  </a>
+  <a href="https://www.linkedin.com/in/sbalaji0627">
+    <img src="./assets/social-linkedin.svg" alt="LinkedIn — in/sbalaji0627" width="23.5%" />
+  </a>
+  <a href="https://sbalajiportfolio.is-a.dev/">
+    <img src="./assets/social-portfolio.svg" alt="Portfolio — sbalajiportfolio.is-a.dev" width="23.5%" />
+  </a>
+  <a href="mailto:sbalaji272006@gmail.com">
+    <img src="./assets/social-email.svg" alt="Email — sbalaji272006@gmail.com" width="23.5%" />
+  </a>
+</p>
+
+<p align="center">
+  <sub>
+    <a href="https://github.com/Balaji-Coder06">GitHub</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://www.linkedin.com/in/sbalaji0627">LinkedIn</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="https://sbalajiportfolio.is-a.dev/">Portfolio</a>
+    &nbsp;&nbsp;·&nbsp;&nbsp;
+    <a href="mailto:sbalaji272006@gmail.com">Email</a>
+  </sub>
+</p>
