@@ -363,7 +363,9 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
         self.assertIn("scripts/generate.py", wf)
         self.assertIn("scripts/render_media.mjs", wf)
         self.assertIn("assets/portrait.jpg", wf)
-        self.assertIn("git add assets/ README.md", wf)
+        self.assertIn("git add assets/", wf)
+        self.assertIn("git add README.md", wf)
+        self.assertLess(wf.index("git commit"), wf.index("python scripts/version_assets.py"))
         self.assertIn('cron: "*/5 * * * *"', wf)
         self.assertIn("python scripts/version_assets.py", wf)
         self.assertIn("[skip ci]", wf)
@@ -392,27 +394,23 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
 
 
 class TestAuroraNexus(unittest.TestCase):
-    def test_cache_keys_only_change_with_image_contents(self):
+    def test_snapshot_pins_all_sources_and_moves_only_on_new_revision(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
             asset = root / "assets" / "hero.gif"
             asset.parent.mkdir()
+            asset.write_bytes(b"first")
             readme = root / "README.md"
             readme.write_text('<source srcset="./assets/hero.gif"/><img src="./assets/hero.gif"/>')
-            asset.write_bytes(b"first")
-            version_assets(readme)
+            version_assets(readme, "owner/profile", "a"*40)
             first = readme.read_text()
-            self.assertEqual(first.count("?v="), 2)
-            version_assets(readme)
+            self.assertEqual(first.count("https://raw.githubusercontent.com/owner/profile/" + "a"*40), 2)
+            version_assets(readme, "owner/profile", "a"*40)
             self.assertEqual(first, readme.read_text())
-            asset.write_bytes(b"second")
-            version_assets(readme)
-            self.assertNotEqual(first, readme.read_text())
-            version_assets(readme, "owner/profile")
-            published = readme.read_text()
-            self.assertIn("https://raw.githubusercontent.com/owner/profile/main/assets/hero.gif?v=", published)
-            version_assets(readme, "owner/profile")
-            self.assertEqual(published, readme.read_text())
+            version_assets(readme, "owner/profile", "b"*40)
+            self.assertEqual(readme.read_text().count("b"*40), 2)
+            with self.assertRaises(ValueError):
+                version_assets(readme, "owner/profile", "main")
 
     def test_theme_media_and_static_fallbacks(self):
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf8")

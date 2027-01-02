@@ -32,6 +32,7 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
+          fetch-depth: 2
           token: ${{ github.token }}
 
       - name: Set up Python
@@ -72,17 +73,22 @@ jobs:
           node scripts/render_media.mjs \
             --data /tmp/aurora-media-data.json \
             --out-dir assets
-          python scripts/version_assets.py
           rm -f /tmp/aurora-media-data.json
 
       - name: Commit updated assets and README if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/ README.md
-          if git diff --cached --quiet; then
-            echo "No asset or README changes detected."
-            exit 0
+          # Create both local commits before pushing so the image URLs are immutable.
+          git add assets/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: update Aurora Nexus profile assets [skip ci]"
           fi
-          git commit -m "chore: update Aurora Nexus profile assets [skip ci]"
-          git push
+          python scripts/version_assets.py
+          git add README.md
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: sync profile to generated assets [skip ci]"
+          fi
+          if [ "$(git rev-parse HEAD)" != "$GITHUB_SHA" ]; then
+            git push origin HEAD:main
+          fi
