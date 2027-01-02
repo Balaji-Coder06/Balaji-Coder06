@@ -492,6 +492,7 @@ async function run() {
     for (const j of jobs) {
       if (!pending.has(j.kind)) continue;
       const modeDir = path.join(args.outDir, j.mode, j.mobile ? 'mobile' : '');
+      console.log(`Rendering ${modeDir}/${j.kind}`);
       fs.mkdirSync(modeDir, { recursive: true });
       const htmlPath = path.join(tmpRoot, `${j.kind}-${j.mode}-${j.mobile}.html`);
       const framesDir = path.join(tmpRoot, `frames-${j.kind}-${j.mode}-${j.mobile}`);
@@ -529,6 +530,8 @@ async function run() {
         'ffmpeg',
         [
           '-y',
+          '-loglevel',
+          'error',
           '-framerate',
           String(j.fps),
           '-i',
@@ -539,7 +542,7 @@ async function run() {
           '0',
           gifPath,
         ],
-        { stdio: 'ignore' },
+        { stdio: ['ignore', 'ignore', 'inherit'] },
       );
       const kb = (fs.statSync(gifPath).size / 1024).toFixed(0);
       const pngKb = (fs.statSync(path.join(modeDir, `${j.kind}-static.png`)).size / 1024).toFixed(0);
@@ -549,12 +552,20 @@ async function run() {
     fs.writeFileSync(stateFile, JSON.stringify(state, null, 2) + '\n');
     cdp.close();
   } finally {
-    proc.kill();
+    if (proc.exitCode === null && proc.signalCode === null) {
+      const stopped = new Promise(resolve => proc.once('exit', resolve));
+      proc.kill();
+      await Promise.race([stopped, sleep(2000)]);
+    }
     fs.rmSync(tmpRoot, { recursive: true, force: true, maxRetries: 5 });
   }
 }
 
 run().catch((err) => {
+  if (process.env.GITHUB_ACTIONS) {
+    const message = String(err.message).slice(0, 500).replaceAll('%', '%25').replace(/[\r\n]/g, ' ');
+    console.error(`::error::Media generation failed: ${message}`);
+  }
   console.error(err);
   process.exit(1);
 });

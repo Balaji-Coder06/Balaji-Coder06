@@ -70,10 +70,15 @@ jobs:
 
       - name: Render dual-theme animated GIFs and static fallbacks
         run: |
-          node scripts/render_media.mjs \
-            --data /tmp/aurora-media-data.json \
-            --out-dir assets
-          rm -f /tmp/aurora-media-data.json
+          trap 'rm -f /tmp/aurora-media-data.json' EXIT
+          for attempt in 1 2; do
+            if node scripts/render_media.mjs --data /tmp/aurora-media-data.json --out-dir assets; then
+              exit 0
+            fi
+            echo "::warning::Render attempt $attempt failed"
+            sleep 3
+          done
+          exit 1
 
       - name: Commit updated assets and README if changed
         run: |
