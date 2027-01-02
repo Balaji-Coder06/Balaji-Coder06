@@ -408,6 +408,11 @@ class TestAuroraNexus(unittest.TestCase):
             asset.write_bytes(b"second")
             version_assets(readme)
             self.assertNotEqual(first, readme.read_text())
+            version_assets(readme, "owner/profile")
+            published = readme.read_text()
+            self.assertIn("https://raw.githubusercontent.com/owner/profile/main/assets/hero.gif?v=", published)
+            version_assets(readme, "owner/profile")
+            self.assertEqual(published, readme.read_text())
 
     def test_theme_media_and_static_fallbacks(self):
         readme = (REPO_ROOT / "README.md").read_text(encoding="utf8")
@@ -418,7 +423,9 @@ class TestAuroraNexus(unittest.TestCase):
             self.assertNotIn(".png", animated)
             self.assertIn(f"{name}-static.png", readme)
         self.assertNotIn("<table", readme)
-        for src in re.findall(r'(?:src|srcset)="(\./assets/[^"]+)"', readme):
+        sources = re.findall(r'(?:src|srcset)="[^"]*?/(assets/[^"]+)"', readme)
+        self.assertTrue(sources)
+        for src in sources:
             self.assertTrue((REPO_ROOT / src.split("?")[0]).is_file(), src)
         for theme in ("dark", "light"):
             for path in ("", "mobile"):
