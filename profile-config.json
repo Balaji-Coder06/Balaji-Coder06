@@ -1,0 +1,66 @@
+{
+  "_comment": "Non-API metadata that GitHub does not expose automatically. All numerical metrics, repos, PRs, streaks, and language bytes are always fetched live from GitHub.",
+  "default_bio": "Computer Science Undergraduate | Software Developer | Open Source Contributor",
+  "about_highlights": [
+    { "icon": "code", "text": "CSE Student · Code. Build. Scale." },
+    { "icon": "spark", "text": "Logic × Creativity → Solutions" },
+    { "icon": "compass", "text": "Exploring tech, breaking limits" },
+    { "icon": "bolt", "text": "Ordinary is boring. Extraordinary is mine." }
+  ],
+  "declared_skills": [
+    "C",
+    "C++",
+    "Python",
+    "Java",
+    "HTML",
+    "CSS",
+    "JavaScript",
+    "TypeScript",
+    "Vite",
+    "Docker"
+  ],
+  "featured_repos_fallback": [
+    "RailGuard",
+    "Weather-Sentinel",
+    "MHA-DokuWiki",
+    "Campus-Connect"
+  ],
+  "language_exclude_repos": [
+    "github-readme-streak-stats"
+  ],
+  "repo_metadata_overrides": {
+    "RailGuard": {
+      "display_name": "RailGuard",
+      "description": "AI-based railway track defect and crack detection system.",
+      "verified_extras": ["Docker"],
+      "accent_key": "coral",
+      "icon": "shield"
+    },
+    "Weather-Sentinel": {
+      "display_name": "Weather Sentinel",
+      "description": "Context-aware weather risk platform for outdoor activity safety insights and optimal timing.",
+      "verified_extras": ["Vite"],
+      "accent_key": "cyan",
+      "icon": "cloud"
+    },
+    "MHA-DokuWiki": {
+      "display_name": "MHA-DokuWiki",
+      "description": "Fan-made My Hero Academia wiki clone built with HTML and CSS.",
+      "verified_extras": [],
+      "accent_key": "amber",
+      "icon": "book"
+    },
+    "Campus-Connect": {
+      "display_name": "Campus Connect",
+      "description": "Inter-college student community platform for discussions, events, and collaboration. Frontend Developer role (clean UI & interactions).",
+      "verified_extras": [],
+      "accent_key": "violet",
+      "icon": "users"
+    }
+  },
+  "contact_fallback": {
+    "linkedin": "https://www.linkedin.com/in/sbalaji0627",
+    "portfolio": "https://sbalajiportfolio.is-a.dev/",
+    "email": "sbalaji272006@gmail.com"
+  }
+}

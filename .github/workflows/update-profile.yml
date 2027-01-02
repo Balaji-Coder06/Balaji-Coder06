@@ -9,7 +9,8 @@ on:
     branches:
       - main
     paths:
-      - "scripts/generate.py"
+      - "scripts/**"
+      - "profile-config.json"
       - ".github/workflows/update-profile.yml"
 
 permissions:
@@ -36,25 +37,25 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate Aurora Emerald SVG assets
+      - name: Generate Aurora Nexus SVG assets (dark + light)
         env:
-          # PROFILE_TOKEN is scoped strictly to this API retrieval step.
+          # PROFILE_TOKEN is scoped strictly to this API data retrieval step.
           # Minimum scope: classic PAT with `read:user` (add `repo` only for private metrics).
-          # Do NOT grant `user:email` — email is configured locally in scripts/generate.py.
+          # Do NOT grant `user:email` — email is configured locally in profile-config.json.
           # Falls back to built-in GITHUB_TOKEN, which may lack user-level GraphQL access.
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || github.token }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
           GITHUB_ACTIONS: "true"
-        run: python scripts/generate.py --username "$GITHUB_REPOSITORY_OWNER" --output-dir assets
+        run: python scripts/generate.py --username "$GITHUB_REPOSITORY_OWNER" --output-dir assets --config profile-config.json --readme README.md
 
-      - name: Commit updated assets if changed
+      - name: Commit updated assets and README if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/
+          git add assets/ README.md
           if git diff --cached --quiet; then
-            echo "No asset changes detected."
+            echo "No asset or README changes detected."
             exit 0
           fi
-          git commit -m "chore: update profile README SVGs [skip ci]"
+          git commit -m "chore: update Aurora Nexus profile assets [skip ci]"
           git push

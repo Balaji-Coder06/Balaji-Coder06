@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="80" viewBox="0 0 286 80" role="img" aria-label="GitHub — @Balaji-Coder06">
+  <title>GitHub: @Balaji-Coder06</title>
+  <defs>
+    <linearGradient id="socBg_dark_c0b0109d94" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111C30"/>
+      <stop offset="100%" stop-color="#0C1526"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="283" height="77" rx="18" fill="url(#socBg_dark_c0b0109d94)" stroke="#22D3EE" stroke-opacity="0.58" stroke-width="1.6"/>
+  <rect x="14" y="14" width="52" height="52" rx="14" fill="#22D3EE" fill-opacity="0.16" stroke="#22D3EE" stroke-opacity="0.40" stroke-width="1.2"/>
+  <g class="a-glow" transform="translate(24, 24)"><g transform="scale(1.3333)"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.15-1.11-1.46-1.11-1.46-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.56 9.56 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z" fill="#22D3EE"/></g></g>
+  <text x="80" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="800" fill="#F1F5F9">GitHub</text>
+  <text x="80" y="59" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#94A3B8">@Balaji-Coder06</text>
+</svg>

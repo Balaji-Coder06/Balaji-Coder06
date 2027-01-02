@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="286" height="80" viewBox="0 0 286 80" role="img" aria-label="Email — sbalaji272006@gmail.com">
+  <title>Email: sbalaji272006@gmail.com</title>
+  <defs>
+    <linearGradient id="socBg_dark_82244417f9" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#111C30"/>
+      <stop offset="100%" stop-color="#0C1526"/>
+    </linearGradient>
+  </defs>
+  <rect x="1.5" y="1.5" width="283" height="77" rx="18" fill="url(#socBg_dark_82244417f9)" stroke="#FB7185" stroke-opacity="0.58" stroke-width="1.6"/>
+  <rect x="14" y="14" width="52" height="52" rx="14" fill="#FB7185" fill-opacity="0.16" stroke="#FB7185" stroke-opacity="0.40" stroke-width="1.2"/>
+  <g class="a-glow" transform="translate(24, 24)"><g transform="scale(1.3333)"><rect x="2.5" y="5" width="19" height="14" rx="2.8" fill="#FB7185" fill-opacity="0.14" stroke="#FB7185" stroke-width="1.9"/><polyline points="3.2,6.2 12,13 20.8,6.2" fill="none" stroke="#FB7185" stroke-width="1.9" stroke-linejoin="round"/></g></g>
+  <text x="80" y="36" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="800" fill="#F1F5F9">Email</text>
+  <text x="80" y="59" font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#94A3B8">sbalaji272006@gmail.com</text>
+</svg>
