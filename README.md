@@ -24,9 +24,16 @@
 <details>
 <summary><strong>View clickable pull request links</strong></summary>
 
-- **OPEN** — [openrewrite/rewrite#10829](https://github.com/openrewrite/rewrite/pull/10829): Fix declaring types for JavaScript export = namespace members *(Dec 31, 2026)*
-- **OPEN** — [imDarshanGK/AI-dev-assistant#2066](https://github.com/imDarshanGK/AI-dev-assistant/pull/2066): refactor(health): consolidate shared probe logic *(Dec 31, 2026)*
 - **OPEN** — [imDarshanGK/AI-dev-assistant#2065](https://github.com/imDarshanGK/AI-dev-assistant/pull/2065): fix(ast): harden analyzer error handling *(Dec 31, 2026)*
+- **OPEN** — [imDarshanGK/AI-dev-assistant#2066](https://github.com/imDarshanGK/AI-dev-assistant/pull/2066): refactor(health): consolidate shared probe logic *(Dec 31, 2026)*
+- **OPEN** — [openrewrite/rewrite#10829](https://github.com/openrewrite/rewrite/pull/10829): Fix declaring types for JavaScript export = namespace members *(Dec 31, 2026)*
+- **MERGED** — [freeCodeCamp/freeCodeCamp#71185](https://github.com/freeCodeCamp/freeCodeCamp/pull/71185): fix(curriculum): prioritize focus border over validation styles *(Oct 20, 2026)*
+- **MERGED** — [Deepak-0616/BidShield_AI#7](https://github.com/Deepak-0616/BidShield_AI/pull/7): Real data integration *(Aug 28, 2026)*
+- **MERGED** — [Deepak-0616/BidShield_AI#1](https://github.com/Deepak-0616/BidShield_AI/pull/1): fix *(Aug 27, 2026)*
+- **MERGED** — [Deepak-0616/BidShield_AI#3](https://github.com/Deepak-0616/BidShield_AI/pull/3): Merge pull request #1 from Deepak-0616/main *(Aug 27, 2026)*
+- **MERGED** — [is-a-dev/register#45285](https://github.com/is-a-dev/register/pull/45285): Add Vercel domain configuration for sbalajiportfolio *(Jul 28, 2026)*
+- **MERGED** — [is-a-dev/register#45087](https://github.com/is-a-dev/register/pull/45087): Add sbalajiportfolio06.json for portfolio records *(Jul 26, 2026)*
+- **CLOSED** — [ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub#6211](https://github.com/ibm-developer-skills-network/mcino-Introduction-to-Git-and-GitHub/pull/6211): Bug fix typo *(Mar 20, 2026)*
 
 </details>
 <!-- AUTO:MISSIONS:END -->
