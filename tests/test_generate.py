@@ -283,7 +283,7 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
     def test_all_hybrid_assets_and_screenshots_present_and_sized(self):
         for mode in ("dark", "light"):
             d = REPO_ROOT / "assets" / mode
-            for svg_name in ("skills.svg", "stats-languages.svg"):
+            for svg_name in ("skills.svg", "languages.svg"):
                 p = d / svg_name
                 self.assertTrue(p.exists(), f"Missing {p}")
                 g.validate_svg(p.read_text(encoding="utf-8"))
@@ -305,25 +305,25 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
             "## Living Contribution City",
             "## Featured Projects",
             "## Open Source",
-            "## Stats & Languages",
+            "## Languages",
             "## Connect",
         ):
             self.assertIn(heading, readme)
         # Ensure Featured Projects appears before Open Source and Stats
         self.assertLess(readme.index("## Featured Projects"), readme.index("## Open Source"))
-        self.assertLess(readme.index("## Open Source"), readme.index("## Stats & Languages"))
+        self.assertLess(readme.index("## Open Source"), readme.index("## Languages"))
         # Ensure NO private counts or section numbering clutter
         self.assertNotIn("219 public contributions over", readme)
         self.assertNotIn("01 /", readme)
-        # Ensure static fallbacks present for reduced motion
-        self.assertIn("hero-static.png", readme)
-        self.assertIn("city-static.png", readme)
+        # Static assets remain available outside the README.
+        self.assertNotIn("hero-static.png", readme)
+        self.assertNotIn("city-static.png", readme)
         # Ensure markers & direct PR links
         for m in ("PROJECTS", "MISSIONS", "SOCIALS"):
             self.assertIn(f"<!-- AUTO:{m}:START -->", readme)
             self.assertIn(f"<!-- AUTO:{m}:END -->", readme)
         if "external pull requests in the latest fetch" in readme:
-            self.assertRegex(readme, r'https://github.com/[^/]+/[^/]+/pull/\d+')
+            self.assertRegex(readme, r"https://github.com/[^/]+/[^/]+/pull/\d+")
 
     def test_light_mode_language_contrast_fixed(self):
         def lum(hex_c: str) -> float:
@@ -377,7 +377,7 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
             snap_p.write_text(json.dumps(_inline_snap()), encoding="utf-8")
             p = g.load_from_snapshot(snap_p, g.load_config())
             written = g.generate_svgs(p, td_p / "assets", g.load_config())
-            self.assertEqual(len(written), 32)
+            self.assertEqual(len(written), 76)
             self.assertEqual(set(written), set((td_p / "assets").rglob("*.svg")))
             rm = td_p / "README.md"
             rm.write_text(
@@ -394,6 +394,53 @@ class TestHybridAssetsAndReadme(unittest.TestCase):
 
 
 class TestAuroraNexus(unittest.TestCase):
+    def test_streaks_cross_year_and_allow_today(self):
+        days = [
+            g.ContributionDay(str(dt.date(2026, 12, 26) + dt.timedelta(days=i)), n)
+            for i, n in enumerate([1, 2, 0, 0, 1, 2, 3, 4, 0])
+        ]
+        current, longest = g.streaks(days)
+        self.assertEqual(current, days[4:8])
+        self.assertEqual(longest, current)
+        self.assertEqual(g.streaks(days[:4]), ([], days[:2]))
+        self.assertEqual(g.streaks(days[2:4]), ([], []))
+
+    def test_project_actions_and_fallback(self):
+        cfg = g.load_config()
+        raw = _inline_snap()["repos"][:1]
+        for override in ("", "https://example.org/app"):
+            cfg["repo_metadata_overrides"]["RailGuard"]["live_url"] = override
+            repo = g.select_featured_repos(raw, {}, "user", cfg)[0]
+            body = g.build_projects_markdown(g.ProfileData("user", "Test", "", featured_repos=[repo]))
+            self.assertEqual(re.findall(r'href="([^"]+)"', body), [repo.url, override or repo.url, repo.url])
+            self.assertNotIn("source</a>", body)
+            self.assertIn("railguard-live.svg", body)
+            self.assertIn("railguard-code.svg", body)
+
+    def test_card_motion_and_removed_sections(self):
+        readme = (REPO_ROOT / "README.md").read_text(encoding="utf8")
+        for text in (
+            "Static images and calendar details",
+            "Stats & Languages",
+            "Language shares use",
+            'href="#about',
+        ):
+            self.assertNotIn(text, readme)
+        for file in (
+            "skills",
+            "languages",
+            "project-railguard",
+            "project-weather-sentinel",
+            "project-mha-dokuwiki",
+            "project-campus-connect",
+        ):
+            svg = (REPO_ROOT / "assets" / "dark" / (file + ".svg")).read_text(encoding="utf8")
+            self.assertIn("animateTransform", svg)
+            if file == "languages":
+                self.assertIn('attributeName="stroke-dasharray"', svg)
+                self.assertNotIn('width="14" height="14"', svg)
+                self.assertNotIn("Code repos", svg)
+
     def test_snapshot_pins_all_sources_and_moves_only_on_new_revision(self):
         with tempfile.TemporaryDirectory() as td:
             root = pathlib.Path(td)
@@ -402,13 +449,13 @@ class TestAuroraNexus(unittest.TestCase):
             asset.write_bytes(b"first")
             readme = root / "README.md"
             readme.write_text('<source srcset="./assets/hero.gif"/><img src="./assets/hero.gif"/>')
-            version_assets(readme, "owner/profile", "a"*40)
+            version_assets(readme, "owner/profile", "a" * 40)
             first = readme.read_text()
-            self.assertEqual(first.count("https://raw.githubusercontent.com/owner/profile/" + "a"*40), 2)
-            version_assets(readme, "owner/profile", "a"*40)
+            self.assertEqual(first.count("https://raw.githubusercontent.com/owner/profile/" + "a" * 40), 2)
+            version_assets(readme, "owner/profile", "a" * 40)
             self.assertEqual(first, readme.read_text())
-            version_assets(readme, "owner/profile", "b"*40)
-            self.assertEqual(readme.read_text().count("b"*40), 2)
+            version_assets(readme, "owner/profile", "b" * 40)
+            self.assertEqual(readme.read_text().count("b" * 40), 2)
             with self.assertRaises(ValueError):
                 version_assets(readme, "owner/profile", "main")
 
@@ -419,7 +466,7 @@ class TestAuroraNexus(unittest.TestCase):
             animated = g.picture(f"{name}.gif", name)
             self.assertEqual(animated.count(".gif"), 5)
             self.assertNotIn(".png", animated)
-            self.assertIn(f"{name}-static.png", readme)
+            self.assertNotIn(f"{name}-static.png", readme)
         self.assertNotIn("<table", readme)
         sources = re.findall(r'(?:src|srcset)="[^"]*?/(assets/[^"]+)"', readme)
         self.assertTrue(sources)
@@ -468,7 +515,7 @@ class TestAuroraNexus(unittest.TestCase):
     def test_reactor_uses_code_bytes(self):
         p = g.ProfileData("user", "Test", "", language_bytes={"Java": 3, "CSS": 1})
         for mobile in (False, True):
-            svg = g.render_stats_languages_svg(p, g.THEMES["light"], mobile)
+            svg = g.render_languages_svg(p, g.THEMES["light"], mobile)
             self.assertIn('stroke-dasharray="75.0 25.0"', svg)
             self.assertIn("25.0%", svg)
 

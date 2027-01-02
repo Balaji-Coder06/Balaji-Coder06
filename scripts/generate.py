@@ -177,6 +177,7 @@ class ProfileData:
     social_links: dict[str, str] = field(default_factory=dict)
     calendar_synced: bool = False
     calendar_complete: bool = False
+    history: list[ContributionDay] = field(default_factory=list)
     calendar_source: str = "public"
     data_source: str = "graphql"
     warnings: list[str] = field(default_factory=list)
@@ -496,7 +497,7 @@ def select_featured_repos(
                 languages=tags[:4],
                 stars=int(r.get("stargazers_count", 0)),
                 forks=int(r.get("forks_count", 0)),
-                homepage=(r.get("homepage") or "").strip(),
+                homepage=(meta.get("live_url") or r.get("homepage") or "").strip(),
                 topics=list(r.get("topics") or []),
                 updated_at=(r.get("pushed_at") or r.get("updated_at") or "")[:10],
                 accent_key=meta.get("accent_key") or DEFAULT_ACCENT_CYCLE[idx % len(DEFAULT_ACCENT_CYCLE)],
@@ -662,6 +663,7 @@ def fetch_via_graphql(
     initial_query = """
     query($login: String!, $after: String) {
       user(login: $login) {
+        createdAt
         login
         name
         bio
@@ -898,6 +900,7 @@ def fetch_via_graphql(
         ),
         calendar_synced=cal_ok,
         calendar_complete=cal_ok,
+        history=public_history(username, user.get("createdAt") or user.get("created_at"), public_days),
         calendar_source="public",
         data_source="graphql",
         warnings=warnings,
@@ -1018,6 +1021,7 @@ def fetch_via_rest(
         social_links=_merge_socials(user["login"], (user.get("blog") or "").strip(), {}, config),
         calendar_synced=cal_ok,
         calendar_complete=cal_ok,
+        history=public_history(username, user.get("createdAt") or user.get("created_at"), public_days),
         calendar_source="public",
         data_source="rest",
         warnings=warnings,
@@ -1096,8 +1100,116 @@ def load_from_snapshot(
     )
 
 
+def public_history(username, joined, recent):
+    """Fill the part before the rolling calendar using anonymous yearly graphs."""
+    if not joined or not is_complete_calendar(recent):
+        return []
+    first = dt.date.fromisoformat(joined[:10])
+    boundary = dt.date.fromisoformat(recent[0].date)
+    days = {d.date: d for d in recent}
+    try:
+        for year in range(first.year, boundary.year + 1):
+            if dt.date(year, 1, 1) >= boundary:
+                break
+            url = (
+                f"https://github.com/users/{urllib.parse.quote(username)}/contributions"
+                f"?from={year}-01-01&to={year}-12-31"
+            )
+            raw, _, _ = http_request(url, headers={"Accept": "text/html"}, timeout=20)
+            for day in parse_public_contributions_html(raw.decode("utf8")):
+                days.setdefault(day.date, day)
+        length = (dt.date.fromisoformat(recent[-1].date) - first).days + 1
+        return [days[(first + dt.timedelta(days=i)).isoformat()] for i in range(length)]
+    except (KeyError, ValueError, OSError, RuntimeError) as exc:
+        emit_warning(f"Public history unavailable, using the rolling calendar for streaks: {exc}")
+        return []
+
+
+def streaks(days):
+    """Allow today to remain open until the end of the public calendar day."""
+    longest, run, current = [], [], []
+    for i, day in enumerate(days):
+        if day.count:
+            run.append(day)
+            if len(run) > len(longest):
+                longest = run
+        else:
+            if i == len(days) - 1:
+                current = run
+            run = []
+    return run or current, longest
+
+
+def render_streak(days, t, mobile=False):
+    current, longest = streaks(days)
+
+    def span(run):
+        if not run:
+            return "No active days"
+        start, end = run[0].date, run[-1].date
+        if start == end:
+            return format_date_short(start)
+        left = format_date_short(start)
+        if start[:4] == end[:4]:
+            left = left.split(",")[0]
+        return f"{left} – {format_date_short(end)}"
+
+    w, h = (360, 286) if mobile else (846, 194)
+    columns = [
+        (sum(d.count for d in days), "Total contributions", format_date_short(days[0].date) + " – Present"),
+        (len(current), "Current streak", span(current)),
+        (len(longest), "Longest streak", span(longest)),
+    ]
+    body = ""
+    for i, (n, title, period) in enumerate(columns):
+        x = [91, 180, 269][i] if mobile else (i + 0.5) * w / 3
+        y = 206 if mobile and i != 1 else 72 if mobile else 82
+        if i == 1:
+            body += f'<circle cx="{x}" cy="{y-12}" r="38" fill="none" stroke="url(#rim)" stroke-width="5" stroke-dasharray="216 24" transform="rotate(-72 {x} {y-12})"/>'
+            body += place(
+                x - 14,
+                y - 66,
+                f'<path fill="{t["emerald"]}" d="M15 0C20 11 6 10 10 20Q4 18 5 12C-4 30 22 34 24 19Q25 9 15 0Z"/>',
+            )
+        body += label(x, y, n, 32 if mobile else 38, 800, anchor="middle")
+        body += label(
+            x,
+            y + 46 if i == 1 else y + 38,
+            title,
+            16 if mobile else 21,
+            700,
+            t["emerald"] if i == 1 else t["text"],
+            "middle",
+            limit=167 if mobile else 255,
+        )
+        body += label(
+            x,
+            y + 69 if i == 1 else y + 63,
+            period,
+            14 if mobile else 16,
+            550,
+            t["text_sec"],
+            "middle",
+            limit=162 if mobile and i != 1 else 244,
+        )
+    return panel(t, w, h, "Public contribution streaks", body)
+
+
+def waves(w, h, a, b):
+    return f"""<defs>
+    <clipPath id="bounds"><rect width="{w}" height="{h}" rx="17"/></clipPath>
+    </defs>
+    <g clip-path="url(#bounds)" fill="none">
+      <g transform="translate(0 {h-14}) scale({w/600} 1)">
+        <path d="M0 0q150 -55 300 0t300 0t300 0t300 0" stroke="{b}" opacity=".13" stroke-width="34"><animateTransform attributeName="transform" type="translate" from="-600 0" to="0 0" dur="8s" repeatCount="indefinite"/></path>
+        <path d="M0 0q150 -34 300 0t300 0t300 0t300 0" stroke="{a}" opacity=".24" stroke-width="12"><animateTransform attributeName="transform" type="translate" from="0 0" to="-600 0" dur="5s" repeatCount="indefinite"/></path>
+        <path d="M0 0q150 -34 300 0t300 0t300 0t300 0" stroke="url(#rim)" opacity=".9" stroke-width="2"><animateTransform attributeName="transform" type="translate" from="0 0" to="-600 0" dur="5s" repeatCount="indefinite"/></path>
+      </g>
+    </g>"""
+
+
 # The shell uses Aurora Nexus's diagonal accent lighting and rounded silhouette.
-def panel(t, w, h, title, body, accent="emerald", end="violet"):
+def panel(t, w, h, title, body, accent="emerald", end="violet", motion=False):
     a, b = t[accent], t[end]
     base = "#0e182d" if t["name"] == "dark" else "#f8fbff"
     opacity = ".20" if t["name"] == "dark" else ".10"
@@ -1111,7 +1223,7 @@ def panel(t, w, h, title, body, accent="emerald", end="violet"):
 </defs>
 <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="17" fill="{base}"/>
 <rect x="1" y="1" width="{w-2}" height="{h-2}" rx="17" fill="url(#aurora)" stroke="url(#rim)" stroke-opacity=".55"/>
-<g font-family="{FONT_SANS}" fill="{t['text']}">{body}</g></svg>"""
+{waves(w,h,a,b) if motion else ""}<g font-family="{FONT_SANS}" fill="{t['text']}">{body}</g></svg>"""
 
 
 def label(x, y, s, size, weight=600, color="inherit", anchor="start", limit=None):
@@ -1149,41 +1261,55 @@ def render_skills_svg(config, t, mobile=False):
         body += label(
             x, y + 77, skill, 18 if mobile else 20, 650, anchor="middle", limit=(w - 24) // cols - 5
         )
-    return panel(t, w, 48 + 98 * rows, "Tech Stack", body)
+    return panel(t, w, 66 + 98 * rows, "Tech Stack", body, motion=True)
 
 
-def render_project(repo, t):
+def render_project(repo, t, mobile=False):
+    w, h = (400, 382) if mobile else (846, 258)
     a = t[repo.accent_key]
-    body = place(18, 16, ui_icon(repo.icon_kind, a, 35))
-    body += label(61, 43, repo.display_name, 26, 800, limit=323)
+    x = 18 if mobile else 416
+    body = place(x, 18 if mobile else 27, ui_icon(repo.icon_kind, a, 34))
+    body += label(
+        x + 42, 44 if mobile else 54, repo.display_name, 26 if mobile else 29, 800, limit=w - x - 60
+    )
     shot = DEFAULT_PROJECTS_IMG_DIR / (slug_stem(repo.name) + ".jpg")
+    y = 62 if mobile else 22
+    height = 156 if mobile else 198
     if shot.is_file():
         image = base64.b64encode(shot.read_bytes()).decode()
         body += (
-            '<clipPath id="screen"><rect x="18" y="62" width="374" height="178" rx="10"/></clipPath>'
-            f'<image x="18" y="62" width="374" height="178" clip-path="url(#screen)" '
+            f'<clipPath id="screen"><rect x="18" y="{y}" width="364" height="{height}" rx="10"/></clipPath>'
+            f'<image x="18" y="{y}" width="364" height="{height}" clip-path="url(#screen)" '
             f'preserveAspectRatio="xMidYMin slice" href="data:image/jpeg;base64,{image}"/>'
         )
     else:
-        body += place(137, 82, ui_icon(repo.icon_kind, a, 136))
-    lines = textwrap.wrap(repo.description, 39, max_lines=3, placeholder="…")
+        body += place(132, y + 12, ui_icon(repo.icon_kind, a, 132))
+    lines = textwrap.wrap(repo.description, 39 if mobile else 43, max_lines=3, placeholder="…")
     for i, line in enumerate(lines):
-        body += label(19, 270 + i * 23, line, 18, 600, t["text_sec"], limit=370)
+        body += label(x, (245 if mobile else 92) + i * 24, line, 18, 550, t["text_sec"], limit=w - x - 20)
     for i, lang in enumerate(repo.languages):
-        body += place(17 + i * 45, 334, tech_icon(lang, 38))
-    for i, (icon, value) in enumerate([("star", repo.stars), ("fork", repo.forks)]):
-        x = 234 + i * 82
-        body += place(x, 341, ui_icon(icon, a, 24))
-        body += label(x + 29, 360, format_compact(value), 17, limit=46)
+        body += place(x + i * 53, 305 if mobile else 166, tech_icon(lang, 40))
     return panel(
         t,
-        410,
-        388,
+        w,
+        h,
         repo.display_name,
         body,
         repo.accent_key,
-        "cyan" if repo.accent_key == "violet" else "violet",
+        {"violet": "cyan", "amber": "coral", "emerald": "cyan"}.get(repo.accent_key, "violet"),
+        motion=True,
     )
+
+
+def project_action(repo, t, live, mobile=False):
+    color = t[repo.accent_key]
+    title = "Live" if live else "Code"
+    w = 204 if mobile else 406
+    x = w // 2
+    body = place(x - 79, 14, ui_icon("portfolio" if live else "github", color, 36))
+    body += label(x - 30, 42, title, 26, 750)
+    body += label(x + 60, 41, "↗", 24, 700, color)
+    return panel(t, w, 64, title, body, repo.accent_key, repo.accent_key)
 
 
 def render_mission(pr, t, mobile=False):
@@ -1204,52 +1330,46 @@ def render_mission(pr, t, mobile=False):
     return panel(t, w, y + 19 + 23 * (len(lines) - 1), repo, body, accent, accent)
 
 
-def render_stats_languages_svg(profile, t, mobile=False):
+def render_languages_svg(profile, t, mobile=False):
     w = 360 if mobile else 846
-    metrics = [
-        ("repo", "Code repos", profile.language_repo_count, "emerald"),
-        ("following", "Following", profile.following, "cyan"),
-        ("code", "Code size", format_bytes(sum(profile.language_bytes.values())), "violet"),
-    ]
-    body = ""
-    for i, (icon, name, value, key) in enumerate(metrics):
-        x = w * (i + 0.5) / 3
-        body += place(x - 15, 16, ui_icon(icon, t[key], 30))
-        body += label(x, 78, value, 23 if mobile else 31, 800, anchor="middle", limit=w // 3 - 10)
-        body += label(x, 103, name, 16 if mobile else 18, 600, t["text_sec"], "middle")
-    body += f'<path d="M20 124H{w-20}" stroke="{t["divider"]}"/>'
-    body += label(
-        w / 2 if mobile else 32, 165, "Language Reactor", 25, 800, t["cyan"], "middle" if mobile else "start"
-    )
     items = list(profile.language_bytes.items())
     total = sum(profile.language_bytes.values())
-    cx, cy = (180, 300) if mobile else (160, 305)
-    offset = 0
-    body += label(cx, cy + 5, len(items), 46, 800, anchor="middle")
+    cx, cy = (180, 140) if mobile else (150, 159)
+    body = label(cx, cy + 5, len(items), 46, 800, anchor="middle")
     body += label(cx, cy + 34, "languages", 18, 600, t["text_sec"], "middle")
     body += f'<circle cx="{cx}" cy="{cy}" r="76" stroke="{t["cyan"]}" stroke-opacity=".55" stroke-dasharray="3 6" fill="none"/>'
-    y = 453 if mobile else 167
-    for i, (lang, count) in enumerate(items):
+    y = 295 if mobile else 43
+    offset = 0
+    for lang, count in items:
         pct = count * 100 / total
         color = {"JavaScript": "#f2c226", "Python": "#18b8aa", "TypeScript": "#4778ee", "C": "#9373ff"}.get(
             lang, lang_color(lang, t["name"])
         )
         body += (
             f'<circle cx="{cx}" cy="{cy}" r="98" fill="none" stroke="{color}" stroke-width="31" '
-            f'pathLength="100" stroke-dasharray="{pct} {100-pct}" stroke-dashoffset="{-offset}" transform="rotate(-90 {cx} {cy})"/>'
+            f'pathLength="100" stroke-dasharray="{pct} {100-pct}" stroke-dashoffset="{-offset}" transform="rotate(-90 {cx} {cy})">'
+            f'<animate attributeName="stroke-dasharray" values="0 100;{pct} {100-pct};{pct} {100-pct}" keyTimes="0;.22;1" begin=".35s" dur="8s" repeatCount="indefinite"/></circle>'
         )
         offset += pct
-        x = 18 if mobile else 333
-        body += place(x, y - 22, tech_icon(lang, 28))
-        body += label(x + 37, y, lang, 17, limit=134)
-        body += f'<rect x="{x+178}" y="{y-14}" width="14" height="14" rx="4" fill="{color}"/>'
-        body += label(x + 266, y, f"{pct:.1f}%" if pct >= 0.05 else "<0.1%", 17, 700, anchor="end")
+        x = 18 if mobile else 310
+        body += place(x, y - 23, tech_icon(lang, 30))
+        body += label(x + 39, y, lang, 17, limit=115 if mobile else 135)
+        right = w - 18 if mobile else w - 165
+        width = 80 if mobile else 123
+        start = right - width - 80
+        body += f'<rect x="{start}" y="{y-12}" width="{width}" height="9" rx="4" fill="{t["bar_bg"]}"/>'
+        body += f'<rect x="{start}" y="{y-12}" width="{width*pct/100}" height="9" rx="4" fill="{color}"><animate attributeName="width" values="0;{width*pct/100};{width*pct/100}" keyTimes="0;.22;1" begin=".35s" dur="8s" repeatCount="indefinite"/></rect>'
+        # Only the last number shows in viewers without SVG animation support.
+        steps = min(22, max(1, round(pct * 10)))
+        for i in range(steps + 1):
+            visible = int(i == steps)
+            value = "<0.1%" if visible and pct < 0.05 else f"{pct*i/steps:.1f}%"
+            body += f'<g opacity="{visible}">' + label(right, y, value, 17, 700, anchor="end")
+            body += f'<animate attributeName="opacity" calcMode="discrete" values="0;1;0" keyTimes="0;{max(.00001,.22*i/steps)};{.22*(i+1)/steps if not visible else 1}" begin=".35s" dur="8s" repeatCount="indefinite"/></g>'
         if not mobile:
-            body += f'<rect x="{x+280}" y="{y-12}" width="100" height="9" rx="4" fill="{t["bar_bg"]}"/>'
-            body += f'<rect x="{x+280}" y="{y-12}" width="{pct}" height="9" rx="4" fill="{color}"/>'
-            body += label(w - 28, y, format_bytes(count), 17, 500, t["text_sec"], "end")
-        y += 38
-    return panel(t, w, max(440, y - 4), "Language Reactor", body, "cyan")
+            body += label(w - 26, y, format_bytes(count), 17, 500, t["text_sec"], "end")
+        y += 40
+    return panel(t, w, max(326, y + 12), "Languages", body, "cyan", motion=True)
 
 
 SOCIALS = {
@@ -1307,8 +1427,6 @@ def picture(file, alt, width="100%", responsive=True):
         for theme in ("dark", "light"):
             path = f"./assets/{theme}/{folder}{file}"
             media = screen + f"(prefers-color-scheme: {theme})"
-            # GitHub handles GIF autoplay. Keep explicit stills in the details section
-            # without overriding a viewer who enabled autoplay on a reduced-motion OS.
             sources.append(f'<source media="{media}" srcset="{path}" />')
     return (
         "<picture>"
@@ -1329,19 +1447,16 @@ def centered(content):
 
 def build_projects_markdown(profile):
     sections = []
-    for i in range(0, len(profile.featured_repos), 2):
-        images, actions = [], []
-        for repo in profile.featured_repos[i : i + 2]:
-            name = esc(repo.display_name)
-            alt = f"{repo.display_name} — {repo.description} Built with {', '.join(repo.languages)}."
-            art = picture(f"project-{slug_stem(repo.name)}.svg", alt, "410", False)
-            images.append(link(repo.url, art))
-            compact_name = name.replace(" ", "&nbsp;").replace("-", "&#8209;")
-            links = link(repo.url, f"<strong>{compact_name}</strong>&nbsp;source")
-            if repo.homepage.startswith(("https://", "http://")):
-                links += "&nbsp;·&nbsp;" + link(repo.homepage, "Demo&nbsp;↗")
-            actions.append(links)
-        sections.extend([centered(" ".join(images)), centered(" &emsp; ".join(actions))])
+    for repo in profile.featured_repos:
+        slug = slug_stem(repo.name)
+        alt = f"{repo.display_name} — {repo.description} Built with {', '.join(repo.languages)}."
+        art = picture(f"project-{slug}.svg", alt)
+        live = repo.homepage if re.match(r"^https?://[^/]+", repo.homepage, re.I) else repo.url
+        buttons = [
+            link(url, picture(f"project-{slug}-{action}.svg", f"{repo.display_name} {action.title()}", "49%"))
+            for action, url in [("live", live), ("code", repo.url)]
+        ]
+        sections.append(centered(link(repo.url, art) + "<br />" + " ".join(buttons)))
     return "\n\n".join(sections)
 
 
@@ -1412,24 +1527,19 @@ def update_readme_sections(readme_path: Path, profile: ProfileData, config=None)
     if profile.calendar_complete:
         stats = compute_calendar_stats(profile.contribution_days)
         desc = f"{stats['total']} public contributions over {stats['active_days']} active days from {stats['period_start']} to {stats['period_end']}."
+        days = profile.history or profile.contribution_days
+        current, longest = streaks(days)
+        streak_alt = (
+            f"{sum(d.count for d in days)} contributions since {days[0].date}. "
+            f"Current streak {len(current)} days. Longest streak {len(longest)} days."
+        )
         blocks["CITY"] = (
-            centered(picture("city.gif", desc))
-            + "\n\n"
-            + (
-                "<details>\n<summary>Static images and calendar details</summary>\n\n"
-                + centered(picture("hero-static.png", profile.name))
-                + "\n\n"
-                + centered(picture("city-static.png", desc))
-                + "\n\n"
-                + desc
-                + " The first 27 weeks run across the back district. The remaining weeks run across the front. "
-                "Each tile represents one day from the public GitHub graph. Tower height follows the square root of daily activity.\n\n</details>"
-            )
+            centered(picture("city.gif", desc)) + "\n\n" + centered(picture("streak.svg", streak_alt))
         )
     if profile.language_bytes and not profile.language_unavailable_count:
         total = sum(profile.language_bytes.values())
         alt = ", ".join(f"{k} {v/total:.1%}" for k, v in profile.language_bytes.items())
-        blocks["STATS"] = centered(picture("stats-languages.svg", "Language Reactor · " + alt))
+        blocks["STATS"] = centered(picture("languages.svg", "Language Reactor · " + alt))
     if profile.featured_repos:
         blocks["PROJECTS"] = build_projects_markdown(profile)
     if profile.prs_synced:
@@ -1446,18 +1556,26 @@ def generate_svgs(profile: ProfileData, out_dir: Path, config: dict[str, Any]) -
     written = []
     for mode, theme in THEMES.items():
         root = out_dir / mode
-        cards = {
-            root / f"project-{slug_stem(r.name)}.svg": render_project(r, theme)
-            for r in profile.featured_repos
-        }
+        cards = {}
         for kind in SOCIALS:
             if profile.social_links.get(kind):
                 cards[root / f"social-{kind}.svg"] = render_button(kind, theme)
         for mobile in (False, True):
             folder = root / "mobile" if mobile else root
+            for repo in profile.featured_repos:
+                slug = slug_stem(repo.name)
+                cards[folder / f"project-{slug}.svg"] = render_project(repo, theme, mobile)
+                for action in ("live", "code"):
+                    cards[folder / f"project-{slug}-{action}.svg"] = project_action(
+                        repo, theme, action == "live", mobile
+                    )
+            if profile.calendar_complete:
+                cards[folder / "streak.svg"] = render_streak(
+                    profile.history or profile.contribution_days, theme, mobile
+                )
             cards[folder / "skills.svg"] = render_skills_svg(config, theme, mobile)
             if profile.language_bytes and not profile.language_unavailable_count:
-                cards[folder / "stats-languages.svg"] = render_stats_languages_svg(profile, theme, mobile)
+                cards[folder / "languages.svg"] = render_languages_svg(profile, theme, mobile)
             if profile.prs_synced:
                 for i, pr in enumerate(external_prs(profile)[:5]):
                     cards[folder / f"mission-{i}.svg"] = render_mission(pr, theme, mobile)

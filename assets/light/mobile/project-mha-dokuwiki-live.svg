@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="204" height="64" viewBox="0 0 204 64">
+<title>Live</title>
+<defs>
+<linearGradient id="aurora" x2="1" y2="1">
+<stop stop-color="#B45309" stop-opacity=".10"/><stop offset=".52" stop-color="#f8fbff" stop-opacity="0"/>
+<stop offset="1" stop-color="#B45309" stop-opacity=".10"/></linearGradient>
+<linearGradient id="rim" x2="1" y2="1"><stop stop-color="#B45309"/><stop offset="1" stop-color="#B45309"/></linearGradient>
+</defs>
+<rect x="1" y="1" width="202" height="62" rx="17" fill="#f8fbff"/>
+<rect x="1" y="1" width="202" height="62" rx="17" fill="url(#aurora)" stroke="url(#rim)" stroke-opacity=".55"/>
+<g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, 'Inter', 'Helvetica Neue', Arial, sans-serif" fill="#0F172A"><g transform="translate(23 14)"><g transform="scale(1.5000)"><circle cx="12" cy="12" r="9" fill="#B45309" fill-opacity="0.14" stroke="#B45309" stroke-width="1.9"/><ellipse cx="12" cy="12" rx="4.2" ry="9" fill="none" stroke="#B45309" stroke-width="1.7"/><line x1="3.4" y1="12" x2="20.6" y2="12" stroke="#B45309" stroke-width="1.7"/></g></g><text x="72" y="42" font-size="26" font-weight="750" fill="inherit" text-anchor="start">Live</text><text x="162" y="41" font-size="24" font-weight="700" fill="#B45309" text-anchor="start">↗</text></g></svg>

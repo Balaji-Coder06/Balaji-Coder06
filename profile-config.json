@@ -37,7 +37,8 @@
         "Docker"
       ],
       "accent_key": "emerald",
-      "icon": "shield"
+      "icon": "shield",
+      "live_url": ""
     },
     "Weather-Sentinel": {
       "display_name": "Weather Sentinel",
@@ -46,21 +47,24 @@
         "Vite"
       ],
       "accent_key": "cyan",
-      "icon": "cloud"
+      "icon": "cloud",
+      "live_url": ""
     },
     "MHA-DokuWiki": {
       "display_name": "MHA-DokuWiki",
       "description": "A responsive fan wiki for My Hero Academia built with semantic HTML and CSS.",
       "verified_extras": [],
       "accent_key": "amber",
-      "icon": "book"
+      "icon": "book",
+      "live_url": ""
     },
     "Campus-Connect": {
       "display_name": "Campus Connect",
       "description": "A community for college students to share events and discussions. I built the frontend and interactions.",
       "verified_extras": [],
       "accent_key": "violet",
-      "icon": "users"
+      "icon": "users",
+      "live_url": ""
     }
   },
   "contact_fallback": {
