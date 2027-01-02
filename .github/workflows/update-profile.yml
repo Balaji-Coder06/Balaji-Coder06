@@ -11,6 +11,8 @@ on:
     paths:
       - "scripts/**"
       - "profile-config.json"
+      - "assets/portrait.jpg"
+      - "assets/projects/**"
       - ".github/workflows/update-profile.yml"
 
 permissions:
@@ -23,13 +25,12 @@ concurrency:
 jobs:
   update-assets:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
 
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
         with:
-          # Explicitly use built-in GITHUB_TOKEN for repository read/write operations
           token: ${{ github.token }}
 
       - name: Set up Python
@@ -37,16 +38,40 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Generate Aurora Nexus SVG assets (dark + light)
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Ensure ffmpeg is available
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          fi
+
+      - name: Generate data payload, SVGs, and README sections
         env:
-          # PROFILE_TOKEN is scoped strictly to this API data retrieval step.
-          # Minimum scope: classic PAT with `read:user` (add `repo` only for private metrics).
-          # Do NOT grant `user:email` — email is configured locally in profile-config.json.
-          # Falls back to built-in GITHUB_TOKEN, which may lack user-level GraphQL access.
+          # PROFILE_TOKEN fetches public repo/PR metadata via GraphQL.
+          # Contribution calendar is ALWAYS fetched anonymously from GitHub's
+          # public contributions graph so private counts are never displayed.
           GITHUB_TOKEN: ${{ secrets.PROFILE_TOKEN || github.token }}
           GITHUB_REPOSITORY_OWNER: ${{ github.repository_owner }}
           GITHUB_ACTIONS: "true"
-        run: python scripts/generate.py --username "$GITHUB_REPOSITORY_OWNER" --output-dir assets --config profile-config.json --readme README.md
+        run: |
+          python scripts/generate.py \
+            --username "$GITHUB_REPOSITORY_OWNER" \
+            --output-dir assets \
+            --config profile-config.json \
+            --portrait assets/portrait.jpg \
+            --readme README.md \
+            --media-data-out /tmp/aurora-media-data.json
+
+      - name: Render dual-theme animated GIFs and static fallbacks
+        run: |
+          node scripts/render_media.mjs \
+            --data /tmp/aurora-media-data.json \
+            --out-dir assets
+          rm -f /tmp/aurora-media-data.json
 
       - name: Commit updated assets and README if changed
         run: |
@@ -57,5 +82,5 @@ jobs:
             echo "No asset or README changes detected."
             exit 0
           fi
-          git commit -m "chore: update Aurora Nexus profile assets [skip ci]"
+          git commit -m "chore: update Aurora Nexus hybrid profile assets [skip ci]"
           git push

@@ -1,12 +1,12 @@
 {
-  "_comment": "Non-API metadata that GitHub does not expose automatically. All numerical metrics, repos, PRs, streaks, and language bytes are always fetched live from GitHub.",
+  "_comment": "Non-API metadata that GitHub does not expose automatically. All metrics, repos, PRs, language bytes, and public contribution graphs are fetched live from GitHub.",
   "default_bio": "Computer Science Undergraduate | Software Developer | Open Source Contributor",
-  "about_highlights": [
-    { "icon": "code", "text": "CSE Student · Code. Build. Scale." },
-    { "icon": "spark", "text": "Logic × Creativity → Solutions" },
-    { "icon": "compass", "text": "Exploring tech, breaking limits" },
-    { "icon": "bolt", "text": "Ordinary is boring. Extraordinary is mine." }
+  "hero_roles": [
+    "Software Developer",
+    "Open Source Contributor",
+    "CS Undergraduate · Chennai"
   ],
+  "about_summary": "CSE undergraduate from Chennai building pragmatic web products, AI-assisted tools, and open-source fixes. Focused on clean architecture, readable interfaces, and shipping things that hold up in production.",
   "declared_skills": [
     "C",
     "C++",
@@ -31,28 +31,28 @@
   "repo_metadata_overrides": {
     "RailGuard": {
       "display_name": "RailGuard",
-      "description": "AI-based railway track defect and crack detection system.",
+      "description": "AI-based railway track defect and crack detection system powered by YOLO11s, FastAPI, React & Docker with real-time annotated crack bounding boxes.",
       "verified_extras": ["Docker"],
-      "accent_key": "coral",
+      "accent_key": "emerald",
       "icon": "shield"
     },
     "Weather-Sentinel": {
       "display_name": "Weather Sentinel",
-      "description": "Context-aware weather risk platform for outdoor activity safety insights and optimal timing.",
+      "description": "Context-aware weather risk platform for outdoor activity safety insights and optimal timing windows.",
       "verified_extras": ["Vite"],
       "accent_key": "cyan",
       "icon": "cloud"
     },
     "MHA-DokuWiki": {
       "display_name": "MHA-DokuWiki",
-      "description": "Fan-made My Hero Academia wiki clone built with HTML and CSS.",
+      "description": "Fan-made My Hero Academia wiki clone built with semantic HTML and responsive CSS.",
       "verified_extras": [],
       "accent_key": "amber",
       "icon": "book"
     },
     "Campus-Connect": {
       "display_name": "Campus Connect",
-      "description": "Inter-college student community platform for discussions, events, and collaboration. Frontend Developer role (clean UI & interactions).",
+      "description": "Inter-college student community platform for discussions, events, and collaboration. Frontend Developer role (UI & interactions).",
       "verified_extras": [],
       "accent_key": "violet",
       "icon": "users"
